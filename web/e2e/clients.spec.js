@@ -24,7 +24,9 @@ test('connection settings and setup guides', async ({ page }) => {
   await page.goto('/clients')
   await expect(page.getByTestId('irc-host')).toHaveText('localhost')
   await expect(page.getByText('6697 (TLS) · 6667 (plain)')).toBeVisible()
-  await expect(page.locator('.kv', { hasText: 'Server password' })).toContainText(`${u.name}/network:password`)
+  await expect(page.locator('.kv', { hasText: 'Server password' })).toContainText(`${u.name}/Dev:password`)
+  await expect(page.locator('#conn-net')).toHaveText('Dev')
+  await expect(page.getByTestId('conn-net-name')).toHaveText('Dev')
   await expect(page.getByText('TLS available')).toBeVisible()
 
   const snippet = page.locator('pre.snippet')
@@ -47,10 +49,26 @@ test('connection settings and setup guides', async ({ page }) => {
   const method = page.getByTestId('signin-method')
   await expect(method.getByRole('tab', { name: 'A password' })).toHaveAttribute('aria-selected', 'true')
   await method.getByRole('tab', { name: 'A link (no password)' }).click()
-  await expect(page.getByTestId('pass-format')).toHaveText(`${u.name}/network`)
+  await expect(page.getByTestId('pass-format')).toHaveText(`${u.name}/Dev`)
   await expect(page.getByTestId('link-steps')).toContainText('open the link *status sends you')
   await page.getByRole('tab', { name: 'WeeChat' }).click()
   await expect(snippet).toContainText(`/set irc.server.evrd.password "${u.name}/Dev"`)
+})
+
+test('the settings and guides follow the network picked', async ({ page }) => {
+  await addNetwork(u.api, { name: 'Second', nick: u.name })
+  await page.goto('/clients')
+  const snippet = page.locator('pre.snippet')
+  await expect(page.getByTestId('pass-format')).toContainText(`${u.name}/Dev:password`)
+  await expect(snippet).toContainText(`${u.name}/Dev:PASSWORD`)
+  await page.locator('#conn-net').click()
+  await page.getByRole('option', { name: 'Second' }).click()
+  await expect(page.getByTestId('conn-net-name')).toHaveText('Second')
+  await expect(page.getByTestId('pass-format')).toContainText(`${u.name}/Second:password`)
+  await expect(snippet).toContainText(`${u.name}/Second:PASSWORD`)
+  await page.getByRole('tab', { name: 'mIRC' }).click()
+  await expect(snippet.first()).toContainText('Description     evrd-Second')
+  await expect(snippet.last()).toContainText(`/server -m localhost +6697 ${u.name}/Second:PASSWORD`)
 })
 
 test('an SSO account is told it can connect without a password', async ({ page }) => {

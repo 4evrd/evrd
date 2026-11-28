@@ -3,6 +3,7 @@
   import { onMount, onDestroy } from 'svelte'
   import Icon from '$lib/components/Icon.svelte'
   import Copy from '$lib/components/Copy.svelte'
+  import Select from '$lib/components/Select.svelte'
   import Drawer from '$lib/components/Drawer.svelte'
   import Field from '$lib/components/Field.svelte'
   import Msg from '$lib/components/Msg.svelte'
@@ -18,6 +19,11 @@
   const ports = $derived(session.config.ircPorts || [])
   const port = $derived(ircPort())
   const firstNet = $derived(session.nets[0]?.name || 'libera')
+  // The network the settings and guides are for: one server entry in the
+  // client per network, so the user picks which one they're setting up.
+  let netPick = $state(null)
+  const net = $derived(session.nets.some((n) => n.name === netPick) ? netPick : firstNet)
+  const netOptions = $derived(session.nets.map((n) => ({ value: n.name, label: n.name })))
 
   let pws = $state(null)
   let attached = $state(null)
@@ -105,11 +111,17 @@
         {#if ports.some((p) => p.tls)}<span class="chip ok"><Icon name="shield" />{t('clients.tlsAvailable')}</span>{/if}
       </div>
       <div class="kv-list">
+        {#if session.nets.length}
+          <div class="kv kv-net"><div class="od-field"><label class="k" for="conn-net">{t('clients.network')}</label>
+            {#if session.nets.length > 1}<div class="net-pick"><Select id="conn-net" testid="conn-net" mono strong value={net} onchange={(v) => (netPick = v)} options={netOptions} /></div>
+            {:else}<span class="v" id="conn-net">{net}</span>{/if}
+          </div></div>
+        {/if}
         <div class="kv"><div class="od-field"><span class="k">{t('clients.server')}</span><span class="v" data-testid="irc-host">{host}</span></div><Copy text={host} label={t('clients.copyServer')} /></div>
         <div class="kv"><div class="od-field"><span class="k">{t('clients.port')}</span><span class="v">{ports.map((p) => `${p.port} (${p.tls ? 'TLS' : t('clients.plain')})`).join(' · ') || port.port}</span></div><Copy text={String(port.port)} label={t('clients.copyPort')} /></div>
-        <div class="kv"><div class="od-field"><span class="k">{t('clients.serverPassword')}</span><span class="v" data-testid="pass-format">{me.username}/<i>{t('clients.networkWord')}</i>{#if !byLink}:<i>{t('clients.passwordWord')}</i>{/if}</span></div><Copy text={byLink ? `${me.username}/${firstNet}` : `${me.username}/${firstNet}:`} label={t('clients.copyFormat')} /></div>
+        <div class="kv"><div class="od-field"><span class="k">{t('clients.serverPassword')}</span><span class="v" data-testid="pass-format">{me.username}/{#if session.nets.length}<b class="net">{net}</b>{:else}<i>{t('clients.networkWord')}</i>{/if}{#if !byLink}:<i>{t('clients.passwordWord')}</i>{/if}</span></div><Copy text={byLink ? `${me.username}/${net}` : `${me.username}/${net}:`} label={t('clients.copyFormat')} /></div>
       </div>
-      <p class="desc" style="margin-top:var(--s4)">{me.hasPassword ? t('clients.useAccountPassword') : session.config.ssoIRCPassword ? t('clients.useSsoOrClientPassword', { sso: session.config.ssoLabel || 'SSO' }) : t('clients.useClientPassword', { sso: session.config.ssoLabel })} <Msg key={session.nets[0] ? 'clients.leaveOutNamed' : 'clients.leaveOut'} vars={{ network: session.nets[0]?.name }}>{#snippet path()}<span class="code">/network</span>{/snippet}</Msg>{#if linkOn && !byLink} {t('clients.linkHint')}{/if}</p>
+      <p class="desc" style="margin-top:var(--s4)">{me.hasPassword ? t('clients.useAccountPassword') : session.config.ssoIRCPassword ? t('clients.useSsoOrClientPassword', { sso: session.config.ssoLabel || 'SSO' }) : t('clients.useClientPassword', { sso: session.config.ssoLabel })} {#if session.nets.length}<Msg key={session.nets.length > 1 ? 'clients.connectsToPick' : 'clients.connectsTo'}>{#snippet network()}<b data-testid="conn-net-name">{net}</b>{/snippet}{#snippet path()}<span class="code">/{net}</span>{/snippet}</Msg>{:else}<Msg key="clients.leaveOut">{#snippet path()}<span class="code">/network</span>{/snippet}</Msg>{/if}{#if linkOn && !byLink}{' '}{t('clients.linkHint')}{/if}</p>
     </section>
 
     <section class="card enter" aria-labelledby="guide-h">
@@ -131,38 +143,38 @@
 <pre class="snippet">Servers         <b>{host}/{port.port}</b>
 Use SSL         <b>{port.tls ? 'on' : 'off'}</b>
 Login method    <em>Server password (/PASS password)</em>
-Password        <b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}</pre>
+Password        <b>{me.username}/{net}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}</pre>
           </div>
         {:else if tab === 'mirc'}
           <div class="od-stack" style="--od-gap:12px">
             <p class="desc">{t('clients.mircSteps')}</p>
-<pre class="snippet">Description     <b>evrd-{firstNet}</b>
+<pre class="snippet">Description     <b>evrd-{net}</b>
 IRC Server      <b>{host}</b>
 Ports           <b>{port.tls ? '+' : ''}{port.port}</b>
-Password        <b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}</pre>
+Password        <b>{me.username}/{net}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}</pre>
             <p class="desc">{port.tls ? t('clients.mircCommandTls') : t('clients.mircCommand')}</p>
-<pre class="snippet">/server -m <b>{host}</b> {port.tls ? '+' : ''}{port.port} <b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}</pre>
+<pre class="snippet">/server -m <b>{host}</b> {port.tls ? '+' : ''}{port.port} <b>{me.username}/{net}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}</pre>
           </div>
         {:else if tab === 'irssi'}
           {#if port.tls}
           <div class="od-stack" style="--od-gap:12px">
             <p class="desc">{t('clients.irssiNew')}</p>
-<pre class="snippet">/network add <b>evrd-{firstNet}</b>
-/server add -tls -network <b>evrd-{firstNet}</b> <b>{host}</b> {port.port} <b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}
-/connect <b>evrd-{firstNet}</b></pre>
+<pre class="snippet">/network add <b>evrd-{net}</b>
+/server add -tls -network <b>evrd-{net}</b> <b>{host}</b> {port.port} <b>{me.username}/{net}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}
+/connect <b>evrd-{net}</b></pre>
             <p class="desc">{t('clients.irssiOld')}</p>
-<pre class="snippet">/network add <b>evrd-{firstNet}</b>
-/server add -ssl -network <b>evrd-{firstNet}</b> <b>{host}</b> {port.port} <b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}
-/connect <b>evrd-{firstNet}</b></pre>
+<pre class="snippet">/network add <b>evrd-{net}</b>
+/server add -ssl -network <b>evrd-{net}</b> <b>{host}</b> {port.port} <b>{me.username}/{net}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}
+/connect <b>evrd-{net}</b></pre>
           </div>
           {:else}
-<pre class="snippet">/network add <b>evrd-{firstNet}</b>
-/server add -network <b>evrd-{firstNet}</b> <b>{host}</b> {port.port} <b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}
-/connect <b>evrd-{firstNet}</b></pre>
+<pre class="snippet">/network add <b>evrd-{net}</b>
+/server add -network <b>evrd-{net}</b> <b>{host}</b> {port.port} <b>{me.username}/{net}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}
+/connect <b>evrd-{net}</b></pre>
           {/if}
         {:else if tab === 'wee'}
 <pre class="snippet">/server add <b>evrd</b> <b>{host}</b>/{port.port}{port.tls ? ' -tls' : ''}
-/set irc.server.evrd.password "<b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}"
+/set irc.server.evrd.password "<b>{me.username}/{net}{byLink ? '' : ':'}</b>{#if !byLink}<em>{pwText}</em>{/if}"
 /connect <b>evrd</b></pre>
         {:else}
           <p class="desc">{t('clients.otherWorks')} <Msg key={port.tls ? 'clients.otherUseTls' : 'clients.otherUse'}>{#snippet hostname()}<span class="code">{host}</span>{/snippet}{#snippet portnum()}<span class="code">{port.port}</span>{/snippet}</Msg> {t('clients.otherPerNetwork')}</p>
@@ -271,6 +283,8 @@ Password        <b>{me.username}/{firstNet}{byLink ? '' : ':'}</b>{#if !byLink}<
     .tabs .tab { flex: 1 1 auto; padding-inline: 8px; }
     pre.snippet { white-space: pre-wrap; overflow-wrap: anywhere; }
   }
+  .kv .v b.net, .kv .net-pick :global(.dd-value) { color: var(--primary); font-weight: 500; }
+  .kv-net .od-field { display: grid; gap: 6px; }
   .pw-row { --cols: 36px minmax(0, 1fr) auto auto; }
   .pic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--bg-deep); color: var(--nick); }
 </style>
