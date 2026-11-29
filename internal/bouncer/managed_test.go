@@ -63,7 +63,7 @@ func TestUserIPFromSignIns(t *testing.T) {
 	if ip := r.b.userIP(alice.ID); ip != "192.0.2.2" {
 		t.Errorf("the latest client's: %q", ip)
 	}
-	if r.b.webIRC(alice.ID, "alice") != nil {
+	if r.b.webIRC(store.Network{UserID: alice.ID}, "alice") != nil {
 		t.Error("WEBIRC outside managed mode")
 	}
 	if !strings.Contains(r.b.awayMessage(), "evrd") {

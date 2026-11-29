@@ -23,6 +23,7 @@ import (
 	"github.com/4evrd/evrd/internal/history"
 	"github.com/4evrd/evrd/internal/links"
 	"github.com/4evrd/evrd/internal/messages"
+	"github.com/4evrd/evrd/internal/outbound"
 	"github.com/4evrd/evrd/internal/store"
 	"github.com/4evrd/evrd/internal/upstream"
 	"github.com/4evrd/evrd/internal/version"
@@ -314,7 +315,13 @@ func (b *Bouncer) connect(networkID int64, jumpTo *int) error {
 	var dial func(ctx context.Context, host string, port int) (net.Conn, error)
 	if b.dial != nil {
 		userID, bind := n.UserID, orElse(n.BindHost, u.BindHost)
+		public := b.managed != nil && !b.managed.home(n)
 		dial = func(ctx context.Context, host string, port int) (net.Conn, error) {
+			if public {
+				// a network the user added: never the install's own
+				// services or anything else on its private networks
+				ctx = outbound.PublicOnly(ctx)
+			}
 			return b.dial(ctx, userID, bind, host, port)
 		}
 	}
@@ -334,7 +341,7 @@ func (b *Bouncer) connect(networkID int64, jumpTo *int) error {
 		CTCPReplies: u.CTCPReplies,
 		Idle:        func() bool { return b.idle(n.UserID) },
 		Version:     version.Version,
-		WebIRC:      b.webIRC(n.UserID, orElse(n.Username, n.Nick)),
+		WebIRC:      b.webIRC(n, orElse(n.Username, n.Nick)),
 		OnChannels: func(channels []string) {
 			if err := b.store.SetNetworkChannels(context.Background(), networkID, channels); err != nil {
 				b.log.Warn("save channels", "network", n.Name, "err", err)
@@ -356,7 +363,7 @@ func (b *Bouncer) connect(networkID int64, jumpTo *int) error {
 	if m := b.managed; m != nil {
 		opts.VersionReply, opts.ReplyFrom = m.VersionReply, m.ReplyFrom
 		opts.QuitMsg = orElse(u.QuitMsg, m.QuitMessage)
-		opts.NickGuard = m.NickGuard && !logsIn(n)
+		opts.NickGuard = m.NickGuard && !logsIn(n) && m.home(n) // tuned to the managed network's services
 		if opts.NickGuard {
 			if m.NickGuardGrace != nil {
 				opts.NickGuardGrace = m.NickGuardGrace()

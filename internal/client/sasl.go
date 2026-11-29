@@ -64,8 +64,11 @@ func (se *session) authenticate(m irc.Message) {
 			return
 		}
 		se.saslUser, se.saslDevice, se.saslOTP = u, device, otp
-		if login == "" {
+		if username == "" {
 			login = u.Username // a token says whose it is
+			if network != "" {
+				login += "/" + network // "/network": the token's account, on network
+			}
 		}
 		// attach (here, or on the node another one forwards this client
 		// to) takes it from PASS, first: the owner registers the client as

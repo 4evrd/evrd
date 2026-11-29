@@ -79,7 +79,7 @@ func newManagedRig(t *testing.T, before ...func(*bouncer.Bouncer)) *managedRig {
 
 	b := bouncer.New(st, hist, log)
 	mc := mode.Config()
-	b.SetManaged(bouncer.Managed{AwayMessage: mc.AwayMessage, VersionReply: mc.VersionReply, ReplyFrom: mode.ServerName(), WebIRC: mode.WebIRC})
+	b.SetManaged(bouncer.Managed{AwayMessage: mc.AwayMessage, VersionReply: mc.VersionReply, ReplyFrom: mode.ServerName(), WebIRC: mode.WebIRC, IsHome: mode.IsNetwork})
 	for _, f := range before {
 		f(b)
 	}

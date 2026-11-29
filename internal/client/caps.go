@@ -51,9 +51,11 @@ func (se *session) offer() map[string]string {
 	}
 	out["sasl"] = "PLAIN"
 	if m := se.srv.managed; m != nil {
-		// no bouncer networks: there's the one network
-		delete(out, "soju.im/bouncer-networks")
-		delete(out, "soju.im/bouncer-networks-notify")
+		// no bouncer networks unless accounts may add their own
+		if !se.userNetworksOn() {
+			delete(out, "soju.im/bouncer-networks")
+			delete(out, "soju.im/bouncer-networks-notify")
+		}
 		if m.Tokens() != nil {
 			out["sasl"] = "PLAIN,OAUTHBEARER,IRCV3BEARER"
 		}

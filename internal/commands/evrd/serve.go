@@ -383,6 +383,7 @@ func serveOnce(parent context.Context, configPath string, stderr io.Writer, next
 			AwayMessage: mc.AwayMessage, VersionReply: mc.VersionReply, QuitMessage: mc.QuitMessage,
 			ReplyFrom: mm.ServerName(), WebIRC: mm.WebIRC, NickGuard: mc.NickGuard,
 			NickGuardGrace: mm.NickGuardGrace, GuardWarning: mm.Text("registered", "{nick}"),
+			IsHome: mm.IsNetwork,
 		})
 		// guests left over from before a restart go before anything
 		// connects them again
@@ -394,7 +395,7 @@ func serveOnce(parent context.Context, configPath string, stderr io.Writer, next
 		go guests.Run(ctx, time.Minute)
 		go mm.FollowLive(ctx, st, 10*time.Second, log)
 		log.Info("managed mode", "network", mc.Network, "server", mc.Host, "port", mc.Port, "tls", mc.TLS,
-			"webirc", mc.WebIRCPassword != "", "token_issuer", cfg.ManagedIssuer())
+			"webirc", mc.WebIRCPassword != "", "token_issuer", cfg.ManagedIssuer(), "user_networks", mc.UserNetworks)
 	}
 	if err := b.Start(ctx); err != nil {
 		log.Error("start bouncer", "err", err)

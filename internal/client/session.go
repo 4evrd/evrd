@@ -593,7 +593,7 @@ func (se *session) attach() (attached bool) {
 		return false
 	}
 	username, network, _ := strings.Cut(login, "/")
-	if se.isManaged() {
+	if se.isManaged() && !se.userNetworksOn() {
 		network = "" // there's the one
 	}
 	u, device, otp := se.saslUser, se.saslDevice, se.saslOTP // SASL checked it already
@@ -695,7 +695,9 @@ func (se *session) attachAs(u store.User, username, network, device, otp string)
 // bouncer-networks client that names none. A refusal is the numeric and
 // why.
 func (se *session) chooseNetwork(u store.User, network string) (chosen store.Network, unbound bool, code, why string) {
-	if se.isManaged() {
+	if se.isManaged() && (u.Guest || !se.userNetworksOn() || (network == "" && se.bindID == "" && !se.caps["soju.im/bouncer-networks"])) {
+		// the managed network: guests', every account's without user
+		// networks, and a client's that names none
 		n, ok := se.managedNetwork(u)
 		if !ok {
 			return chosen, false, "464", se.srv.managed.Text("unavailable", se.nick)

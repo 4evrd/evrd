@@ -11,9 +11,11 @@ evrd. Classic IRC users keep connecting to the IRC server directly.
 In managed mode:
 
 - **One network.** The config names the IRC server. Every account has
-  exactly that network. Nobody can add, edit or remove networks: there's no
-  web app, no `*status`, no `BOUNCER`/`ZNC`/`DETACH` commands, and no
-  `soju.im/bouncer-networks`.
+  that network, and nobody can edit or remove it: there's no web app, no
+  `*status`, no `ZNC`/`DETACH` commands. By default nobody can add networks
+  either (no `BOUNCER`, no `soju.im/bouncer-networks`); with
+  [`managed_user_networks`](#networks-of-their-own) signed-in accounts can
+  add a few of their own.
 - **Accounts come from the managing service** through the [managed
   API](#the-managed-api). Nobody can sign up on their own.
 - **Clients sign in with the service's OIDC access token**: SASL
@@ -63,6 +65,7 @@ managed_webirc_password …                         # or EVRD_MANAGED_WEBIRC_PAS
 # managed_guests_max      100          # guests at once (0: no cap)
 # managed_guests_per_ip   3            # guests at once from one address (0: no cap)
 # managed_guest_linger    30s          # how long a guest's connection outlives its client (a page refresh)
+# managed_user_networks   0            # networks of their own a signed-in account may add (0: none)
 # managed_text <name> <text>           # see below
 ```
 
@@ -529,11 +532,47 @@ SASL either, so use `nickserv` or `auto` there.
   with IRCv3 from the bridge, and quitting once gone past the linger. CI
   runs it on every push.
 
+## Networks of their own
+
+With `managed_user_networks N` (N > 0), an account signed in with its
+access token can add up to N networks besides the managed one, so its
+other IRC networks stay connected too. Guests can't.
+
+- **Adding and listing** is `soju.im/bouncer-networks`: the caps are
+  offered again and `BOUNCER` works. A client that asks for the cap and
+  names no network gets a bouncer connection, on no network, for
+  `LISTNETWORKS`, `ADDNETWORK`, `CHANGENETWORK` and `DELNETWORK`. The
+  managed network is listed, but `CHANGENETWORK` and `DELNETWORK` on it
+  fail, and no other network can take its name.
+- **Attaching** to one: `BOUNCER BIND <netid>` before registration, or the
+  network's name after a `/` in the login, with the token: SASL
+  `OAUTHBEARER` with the authorization identity `/<network>`
+  (`n,a=/Other,`), `IRCV3BEARER` or `PLAIN` with `/<network>` (or
+  `<username>/<network>`) as the identity, or `PASS /<network>:<token>`. A
+  client that names no network, and doesn't ask for bouncer-networks, gets
+  the managed network as before.
+- **Only public servers.** A host must be a public address or a name that
+  isn't local (`localhost`, a container's name, `.local`, `.internal`…), and
+  when the network connects, the addresses the name resolves to must be
+  public too: loopback, private, link-local, CGNAT and documentation ranges
+  are refused, so a user can't reach the install's own services.
+- **What's the managed network's alone:** `WEBIRC` (its password is for
+  that server) and the nick guard. A user's network connects from evrd's
+  own address — set `upstream_prefix6` (or `bindhost`) so each user leaves
+  from an address of their own; networks such as Libera limit connections
+  per address. Logging in to that network's services is the user's own
+  (`pass` for a server password, or their client's `NickServ`).
+- On a user's network the texts' `{network}` is its name, and the welcome
+  names it.
+
+With user networks on, an account's lone network is no longer taken for
+the managed one under another name (it may be one the user added). So
+change `managed_network` with `managed_user_networks 0`, restart once so
+every account's network takes the new name, then turn user networks back
+on.
+
 ## Not yet
 
-- Users adding networks of their own. Managed mode refuses this
-  everywhere, but the one-network rule lives in the managed paths only, so a
-  later version can allow it.
 - Dropping an account's connection when its last client leaves (a pure
   bridge, without the bouncer's always-on connection). Guests already
   work that way.

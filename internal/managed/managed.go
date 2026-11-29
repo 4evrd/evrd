@@ -1,7 +1,8 @@
 // Package managed is evrd's managed mode (docs/managed.md): a service such
 // as Boson runs evrd as an invisible IRCv3 bridge in front of one IRC
 // server that lacks IRCv3. The service creates the accounts through the
-// managed API, every account has exactly the one configured network,
+// managed API, every account has the one configured network (and, with
+// managed_user_networks, networks of its own),
 // clients sign in with the service's access tokens, connections reach the
 // server with WEBIRC so each user shows their own address, and nothing a
 // client is told names the bouncer.
@@ -75,6 +76,13 @@ func (m *Mode) Tokens() *Verifier { return m.tokens }
 
 // SetTokens replaces the token checker (tests).
 func (m *Mode) SetTokens(v *Verifier) { m.tokens = v }
+
+// UserNetworks is how many networks of their own a signed-in account may
+// add besides the managed one (0: none).
+func (m *Mode) UserNetworks() int { return m.cfg.UserNetworks }
+
+// TextOn is Text on a user network named network.
+func (m *Mode) TextOn(name, nick, network string) string { return m.cfg.TextOn(name, nick, network) }
 
 // IsNetwork reports whether n is the managed network.
 func (m *Mode) IsNetwork(n store.Network) bool { return strings.EqualFold(n.Name, m.cfg.Network) }
