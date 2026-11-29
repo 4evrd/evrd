@@ -229,6 +229,8 @@ type Conn struct {
 	// ("names #chan", "topic #chan"): the answers bring evrd up to date,
 	// and aren't passed to clients, which never asked.
 	resync map[string]bool
+	// lu is the network's size from LUSERS (lusers.go).
+	lu lusersState
 	// line is the ID of the server line being handled, shared by all it
 	// records (a QUIT is filed under each channel); recorded says it
 	// recorded something. Only the reading goroutine uses them.
@@ -899,7 +901,7 @@ func (c *Conn) dialAndServe(ctx context.Context) (bool, error) {
 		}
 		c.line = history.ID{}
 		out.Attach = c.takeAttached() // channels a module attached on this line
-		if c.resyncReply(m) || c.guardWhoisReply(m) {
+		if c.resyncReply(m) || c.guardWhoisReply(m) || c.lusersOwn(m.Command) {
 			if out.Attach != nil {
 				c.broadcastRaw(Line{Attach: out.Attach})
 			}
@@ -1386,6 +1388,10 @@ func (c *Conn) handle(m irc.Message) {
 			c.realnameChanged(nickOf(m.Prefix), m.Params[0])
 			c.mu.Unlock()
 		}
+	case "251", "254", "266": // LUSERS: the network's users and channels
+		c.mu.Lock()
+		c.lusersReply(m.Command, m.Params)
+		c.mu.Unlock()
 	case "352": // RPL_WHOREPLY
 		c.mu.Lock()
 		c.whoReply(m.Params)
@@ -2362,12 +2368,7 @@ func (c *Conn) Channels() []string {
 func (c *Conn) Joined(channel string) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for ch := range c.channels {
-		if strings.EqualFold(ch, channel) {
-			return true
-		}
-	}
-	return false
+	return c.joinedFoldLocked(channel)
 }
 
 // Topic is a joined channel's topic.
@@ -2402,6 +2403,51 @@ func (c *Conn) Members(channel string) []Member {
 		return strings.ToLower(out[i].Nick) < strings.ToLower(out[j].Nick)
 	})
 	return out
+}
+
+// Membership is one nick's standing in a channel, as a connection in that
+// channel sees it (MemberOf).
+type Membership struct {
+	// Joined: this connection is in the channel, so it knows the member list.
+	Joined bool
+	// Present: the nick is in the channel.
+	Present bool
+	// Nick as the server spells it; Prefix its highest status prefix ("@"),
+	// Mode that prefix's mode letter ("o"); both "" for a plain member.
+	Nick   string
+	Prefix string
+	Mode   string
+}
+
+// MemberOf is nick's standing in channel, as far as this connection knows:
+// only a connection that is in the channel (Joined) knows its members.
+func (c *Conn) MemberOf(channel, nick string) Membership {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.joinedFoldLocked(channel) {
+		return Membership{}
+	}
+	m := c.members[strings.ToLower(channel)][strings.ToLower(nick)]
+	if m == nil {
+		return Membership{Joined: true}
+	}
+	out := Membership{Joined: true, Present: true, Nick: m.Nick, Prefix: m.Prefix}
+	if m.Prefix != "" {
+		if i := strings.Index(c.prefixChars, m.Prefix); i >= 0 && i < len(c.prefixModes) {
+			out.Mode = c.prefixModes[i : i+1]
+		}
+	}
+	return out
+}
+
+// joinedFoldLocked: channel is in c.channels, whatever its case. Holds c.mu.
+func (c *Conn) joinedFoldLocked(channel string) bool {
+	for ch := range c.channels {
+		if strings.EqualFold(ch, channel) {
+			return true
+		}
+	}
+	return false
 }
 
 // MemberCount is the number of members in a joined channel.
