@@ -40,6 +40,14 @@ func (se *session) bouncerCommand(p []string) {
 		return
 	}
 	sub := strings.ToUpper(p[0])
+	if id := ""; sub == "CHANGENETWORK" || sub == "DELNETWORK" || sub == "ADDNETWORK" {
+		if (sub == "CHANGENETWORK" || sub == "DELNETWORK") && len(p) > 1 {
+			id = p[1]
+		}
+		if !se.managedBouncerOK(sub, id) {
+			return
+		}
+	}
 	switch sub {
 	case "BIND":
 		se.bouncerFail("REGISTRATION_IS_COMPLETED", sub, "BIND must come before registration ends")
@@ -280,10 +288,12 @@ func (se *session) addNetwork(attrs map[string]string) {
 		return
 	}
 	n := store.Network{UserID: u.ID, Name: attrs["host"], Nick: orElse(u.DefaultNick, u.Username), Realname: u.DefaultRealname, Channels: []string{}}
-	if !se.applyAttrs(&n, attrs, sub, "*") {
+	if !se.applyAttrs(&n, attrs, sub, "*") || !se.managedAddOK(n) {
 		return
 	}
-	if err := se.srv.acc.CanCreateNetwork(u); err != nil {
+	if se.isManaged() {
+		// managed_user_networks is the limit
+	} else if err := se.srv.acc.CanCreateNetwork(u); err != nil {
 		var ve *accounts.ValidationError
 		if errors.As(err, &ve) {
 			err = errors.New(capitalize(ve.Message))

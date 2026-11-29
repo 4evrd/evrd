@@ -83,6 +83,12 @@ type Managed struct {
 	// GuestLinger keeps a guest's connection after its client goes, so a
 	// page refresh picks it up again (managed_guest_linger, default 30s).
 	GuestLinger time.Duration
+	// UserNetworks lets signed-in (not guest) accounts add networks of
+	// their own besides the managed one, this many at most
+	// (managed_user_networks, default 0: none). They're reached through
+	// soju.im/bouncer-networks; the managed network itself can't be changed
+	// or removed, and user networks only reach public addresses.
+	UserNetworks int
 }
 
 // ManagedTexts are the texts managed_text sets, with their defaults.
@@ -118,6 +124,12 @@ func (m Managed) Text(name, nick string) string {
 		return ""
 	}
 	return strings.NewReplacer("{network}", m.Network, "{nick}", nick).Replace(t)
+}
+
+// TextOn is Text for a user network: {network} is network.
+func (m Managed) TextOn(name, nick, network string) string {
+	m.Network = network
+	return m.Text(name, nick)
 }
 
 // ManagedIssuer is the issuer of the access tokens IRC clients sign in
@@ -220,6 +232,8 @@ func (c *Config) setManaged(key, val string) (bool, error) {
 		m.GuestsPerIP, err = parseCount(val)
 	case "managed_guest_linger":
 		m.GuestLinger, err = parseSeconds(val)
+	case "managed_user_networks":
+		m.UserNetworks, err = parseCount(val)
 	default:
 		return false, nil
 	}

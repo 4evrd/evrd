@@ -90,6 +90,9 @@ func (d *Dialer) Dial(ctx context.Context, userID int64, host string, port int) 
 	if err != nil {
 		return nil, err
 	}
+	if addrs, err = keepPublic(ctx, host, addrs); err != nil {
+		return nil, err
+	}
 	var lastErr error
 	for _, remote := range d.order(addrs) {
 		local, freebind := d.Source(userID, remote)
@@ -124,6 +127,9 @@ func (d *Dialer) DialFrom(ctx context.Context, userID int64, bind, host string, 
 	}
 	addrs, err := d.resolve(ctx, host)
 	if err != nil {
+		return nil, err
+	}
+	if addrs, err = keepPublic(ctx, host, addrs); err != nil {
 		return nil, err
 	}
 	var lastErr error
