@@ -71,7 +71,11 @@ func scratchDir(t *testing.T) string {
 func newRig(t *testing.T) *rig { return newRigCaps(t, "") }
 
 // newRigCaps is newRig with a network that offers caps.
-func newRigCaps(t *testing.T, caps string) *rig {
+func newRigCaps(t *testing.T, caps string) *rig { t.Helper(); return newRigAt(t, caps, "") }
+
+// newRigAt is newRigCaps with its networks on the IRC server at server
+// (host:port) rather than a fake one; "" for the fake.
+func newRigAt(t *testing.T, caps, server string) *rig {
 	t.Helper()
 	data := scratchDir(t) // registered first, so removed last
 	st, err := store.Open("sqlite:" + filepath.Join(data, "evrd.db"))
@@ -105,11 +109,17 @@ func newRigCaps(t *testing.T, caps string) *rig {
 		t.Fatal(err)
 	}
 	ircLog := &testirc.Log{}
-	host, port, _ := net.SplitHostPort(testirc.StartCaps(t, ircLog, caps))
+	ident := "" // the nick, on the fake
+	if server == "" {
+		server = testirc.StartCaps(t, ircLog, caps)
+	} else {
+		ident = "alice" // ircd-hybrid turns away an ident with a _
+	}
+	host, port, _ := net.SplitHostPort(server)
 	var p int
 	fmt.Sscan(port, &p)
 	for _, name := range []string{"one", "two"} {
-		st.CreateNetwork(context.Background(), store.Network{UserID: u.ID, Name: name, Host: host, Port: p, Nick: "alice_" + name, Channels: []string{"#" + name}})
+		st.CreateNetwork(context.Background(), store.Network{UserID: u.ID, Name: name, Host: host, Port: p, Nick: "alice_" + name, Username: ident, Channels: []string{"#" + name}})
 	}
 	for i := 0; i < 50; i++ { // wait for the listener
 		if c, err := net.Dial("tcp", addr); err == nil {

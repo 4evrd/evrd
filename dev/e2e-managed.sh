@@ -10,7 +10,9 @@
 # an access token over SASL OAUTHBEARER, and a classic client connected to
 # ngircd directly. It checks the managed user shows with their own address
 # (WEBIRC), gets server-time, msgids, echo-message and chathistory from a
-# server that has none of them, and that nothing names evrd.
+# server that has none of them, and that nothing names evrd. And
+# TestManagedHopNgircd: mIRC's /hop, again and again, back in each time
+# with everyone in its nicklist (#175).
 #
 # Then ngircd with Anope (dev/ngircd-anope) for TestManagedNickGuard: an
 # account without a services login, given nicks someone registered with
@@ -48,7 +50,7 @@ for i in $(seq 1 50); do
 	if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then break; fi
 	sleep 0.2
 done
-EVRD_E2E_NGIRCD=127.0.0.1:$PORT go test -count=1 -run 'TestManagedNgircd' -v ./internal/commands/evrd
+EVRD_E2E_NGIRCD=127.0.0.1:$PORT go test -count=1 -run 'TestManagedNgircd|TestManagedHopNgircd' -v ./internal/commands/evrd
 # services linked: Anope logs it once it's synced with ngircd
 for i in $(seq 1 100); do
 	if docker logs "$ANOPE" 2>&1 | grep -q 'services.ngircd.test (Services) is done syncing'; then break; fi

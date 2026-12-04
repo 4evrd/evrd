@@ -589,3 +589,74 @@ func TestManagedGuestsNgircd(t *testing.T) {
 		t.Errorf("users: %d %v", code, out)
 	}
 }
+
+// Against ngircd (EVRD_E2E_NGIRCD): mIRC's /hop (PART and JOIN at once)
+// brings the client back in with everyone in its nicklist, each time (#175).
+func TestManagedHopNgircd(t *testing.T) {
+	server := os.Getenv("EVRD_E2E_NGIRCD")
+	if server == "" {
+		t.Skip("set EVRD_E2E_NGIRCD=host:port (dev/e2e-managed.sh)")
+	}
+	m := startManaged(t, server, "managed_webirc_gateway {ident}")
+	if code, out := m.call("PUT", "/api/managed/users/hopper", map[string]any{
+		"subject": "usr_hop", "nick": "hopper", "ident": "hopper", "realname": "Hopper", "channels": []string{"#hop"},
+	}); code != 201 {
+		t.Fatalf("create: %d %v", code, out)
+	}
+	c := dialIRC(t, server)
+	c.send("NICK classic2")
+	c.send("USER classic2 0 * :Classic")
+	c.expect(" 001 classic2 ")
+	c.send("JOIN #hop")
+	c.expect("366 classic2 #hop")
+
+	b := dialIRC(t, m.irc)
+	b.send("CAP LS 302")
+	b.send("NICK hopper")
+	b.send("USER hopper 0 * :Hopper")
+	b.send("CAP REQ :sasl batch echo-message message-tags server-time") // what mIRC asks for of these
+	b.expect("ACK")
+	b.send("AUTHENTICATE OAUTHBEARER")
+	b.expect("AUTHENTICATE +")
+	b.send("AUTHENTICATE %s", base64.StdEncoding.EncodeToString([]byte("n,,\x01auth=Bearer "+m.issuer.Token("usr_hop", "hopper")+"\x01\x01")))
+	b.expect(" 903 ")
+	b.send("CAP END")
+	b.expect(" 001 hopper ")
+	b.expect(" JOIN :#hop")
+	b.expect(" 366 hopper #hop ")
+
+	for i := 1; i <= 10; i++ {
+		b.send("PART #hop\r\nJOIN #hop")
+		// wait for the names' end, not a set time: ngircd slows a client
+		// that hops quickly (its penalty), and the next hop waits for this one
+		from := len(b.seen)
+		b.expect(" 366 hopper #hop ")
+		seen := b.seen[from:]
+		in, names := false, map[string]bool{}
+		for _, l := range seen {
+			f := strings.Fields(l)
+			if len(f) > 0 && strings.HasPrefix(f[0], "@") {
+				f = f[1:]
+			}
+			if len(f) < 3 {
+				continue
+			}
+			self := strings.HasPrefix(f[0], ":hopper!")
+			switch {
+			case f[1] == "PART" && self:
+				in, names = false, map[string]bool{}
+			case f[1] == "JOIN" && self:
+				in, names = true, map[string]bool{}
+			case f[1] == "353" && len(f) >= 6 && strings.EqualFold(f[4], "#hop"):
+				_, list, _ := strings.Cut(strings.Join(f[1:], " "), " :")
+				for _, n := range strings.Fields(list) {
+					n, _, _ = strings.Cut(strings.TrimLeft(n, "@+%~&"), "!")
+					names[strings.ToLower(n)] = true
+				}
+			}
+		}
+		if !in || !names["hopper"] || !names["classic2"] {
+			t.Fatalf("hop %d: in %v, names %v:\n%s", i, in, names, strings.Join(seen, "\n"))
+		}
+	}
+}
