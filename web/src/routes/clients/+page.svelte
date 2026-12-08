@@ -39,11 +39,14 @@
 
   let tab = $state('hex')
   // How the guide signs in: by link (no password; *status sends a link to
-  // allow on this website) when the server offers it, else a password. SSO
-  // accounts start on the link, password accounts on their password.
+  // allow on this website) when the server offers it, else a password. An
+  // account whose password works in IRC clients (its own, or the SSO one
+  // when the server takes that) starts on the password; other SSO accounts
+  // on the link.
   const linkOn = $derived(!!session.config.ircLinkSignIn)
   let method = $state(null)
-  const byLink = $derived(linkOn && (method ?? (me.hasPassword ? 'password' : 'link')) === 'link')
+  const passwordWorks = $derived(me.hasPassword || !!session.config.ssoIRCPassword)
+  const byLink = $derived(linkOn && (method ?? (passwordWorks ? 'password' : 'link')) === 'link')
   const TABS = $derived([['hex', 'HexChat'], ['mirc', 'mIRC'], ['irssi', 'irssi'], ['wee', 'WeeChat'], ['other', t('clients.other')]])
 
   // new password drawer
@@ -119,9 +122,9 @@
         {/if}
         <div class="kv"><div class="od-field"><span class="k">{t('clients.server')}</span><span class="v" data-testid="irc-host">{host}</span></div><Copy text={host} label={t('clients.copyServer')} /></div>
         <div class="kv"><div class="od-field"><span class="k">{t('clients.port')}</span><span class="v">{ports.map((p) => `${p.port} (${p.tls ? 'TLS' : t('clients.plain')})`).join(' · ') || port.port}</span></div><Copy text={String(port.port)} label={t('clients.copyPort')} /></div>
-        <div class="kv"><div class="od-field"><span class="k">{t('clients.serverPassword')}</span><span class="v" data-testid="pass-format">{me.username}/{#if session.nets.length}<b class="net">{net}</b>{:else}<i>{t('clients.networkWord')}</i>{/if}{#if !byLink}:<i>{t('clients.passwordWord')}</i>{/if}</span></div><Copy text={byLink ? `${me.username}/${net}` : `${me.username}/${net}:`} label={t('clients.copyFormat')} /></div>
+        <div class="kv"><div class="od-field"><span class="k">{t('clients.serverPassword')}</span><span class="v" data-testid="pass-format">{me.username}/{#if session.nets.length}<b class="net">{net}</b>{:else}<i>{t('clients.networkWord')}</i>{/if}:<i>{t('clients.passwordWord')}</i></span></div><Copy text={`${me.username}/${net}:`} label={t('clients.copyFormat')} /></div>
       </div>
-      <p class="desc" style="margin-top:var(--s4)">{me.hasPassword ? t('clients.useAccountPassword') : session.config.ssoIRCPassword ? t('clients.useSsoOrClientPassword', { sso: session.config.ssoLabel || 'SSO' }) : t('clients.useClientPassword', { sso: session.config.ssoLabel })} {#if session.nets.length}<Msg key={session.nets.length > 1 ? 'clients.connectsToPick' : 'clients.connectsTo'}>{#snippet network()}<b data-testid="conn-net-name">{net}</b>{/snippet}{#snippet path()}<span class="code">/{net}</span>{/snippet}</Msg>{:else}<Msg key="clients.leaveOut">{#snippet path()}<span class="code">/network</span>{/snippet}</Msg>{/if}{#if linkOn && !byLink}{' '}{t('clients.linkHint')}{/if}</p>
+      <p class="desc" style="margin-top:var(--s4)">{me.hasPassword ? t('clients.useAccountPassword') : session.config.ssoIRCPassword ? t('clients.useSsoOrClientPassword', { sso: session.config.ssoLabel || 'SSO' }) : t('clients.useClientPassword', { sso: session.config.ssoLabel })} {#if session.nets.length}<Msg key={session.nets.length > 1 ? 'clients.connectsToPick' : 'clients.connectsTo'}>{#snippet network()}<b data-testid="conn-net-name">{net}</b>{/snippet}{#snippet path()}<span class="code">/{net}</span>{/snippet}</Msg>{:else}<Msg key="clients.leaveOut">{#snippet path()}<span class="code">/network</span>{/snippet}</Msg>{/if}{#if linkOn}{' '}{t('clients.linkHint')}{/if}</p>
     </section>
 
     <section class="card enter" aria-labelledby="guide-h">

@@ -49,7 +49,9 @@ test('connection settings and setup guides', async ({ page }) => {
   const method = page.getByTestId('signin-method')
   await expect(method.getByRole('tab', { name: 'A password' })).toHaveAttribute('aria-selected', 'true')
   await method.getByRole('tab', { name: 'A link (no password)' }).click()
-  await expect(page.getByTestId('pass-format')).toHaveText(`${u.name}/Dev`)
+  // the connection card keeps the whole server password; the hint says it can be left out
+  await expect(page.getByTestId('pass-format')).toHaveText(`${u.name}/Dev:password`)
+  await expect(page.getByText('Or leave the password out: *status sends a link')).toBeVisible()
   await expect(page.getByTestId('link-steps')).toContainText('open the link *status sends you')
   await page.getByRole('tab', { name: 'WeeChat' }).click()
   await expect(snippet).toContainText(`/set irc.server.evrd.password "${u.name}/Dev"`)
@@ -90,6 +92,23 @@ test('an SSO account is told it can connect without a password', async ({ page }
   await expect(page.getByTestId('signin-method').getByRole('tab', { name: 'A link (no password)' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('pre.snippet')).toContainText(`Password        ${u.name}/Dev`)
   await expect(page.locator('pre.snippet')).not.toContainText('PASSWORD')
+})
+
+test('an SSO account whose SSO password works in IRC clients starts on the password', async ({ page }) => {
+  await page.route('**/api/me', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const res = await route.fetch()
+    await route.fulfill({ response: res, json: { ...(await res.json()), hasPassword: false } })
+  })
+  await page.route('**/api/config', async (route) => {
+    const res = await route.fetch()
+    await route.fulfill({ response: res, json: { ...(await res.json()), sso: true, ssoLabel: 'IRCForever', ssoIRCPassword: true, ircLinkSignIn: true } })
+  })
+  await page.goto('/clients')
+  await expect(page.getByTestId('pass-format')).toHaveText(`${u.name}/Dev:password`)
+  await expect(page.getByText('Use your IRCForever password or a client password from below.')).toBeVisible()
+  await expect(page.getByTestId('signin-method').getByRole('tab', { name: 'A password' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('pre.snippet').first()).toContainText(`${u.name}/Dev:PASSWORD`)
 })
 
 test('client passwords: shown once, used to attach, revoked', async ({ page }) => {
