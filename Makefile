@@ -4,7 +4,7 @@ export CGO_ENABLED := 0
 
 LDFLAGS := -s -w -X github.com/4evrd/evrd/internal/version.Version=$(VERSION)
 
-.PHONY: all build core cli web vet test clean up down up-prod down-prod e2e e2e-setup e2e-update e2e-managed hooks
+.PHONY: all build core cli web vet test clean up down up-prod down-prod e2e e2e-setup e2e-update e2e-managed e2e-ircds hooks
 
 all: build web
 
@@ -62,6 +62,11 @@ e2e-update:
 # managed mode against a real ngircd, in Docker (docs/managed.md)
 e2e-managed:
 	dev/e2e-managed.sh
+
+# mIRC through evrd against real IRC servers (ngircd, Ergo, InspIRCd,
+# UnrealIRCd, ircd-hybrid; Solanum by name), in Docker
+e2e-ircds:
+	dev/e2e-ircds.sh
 
 clean:
 	rm -rf bin web/dist
