@@ -24,10 +24,11 @@ type guestBouncer struct {
 }
 
 func (b *guestBouncer) DeleteUser(id int64) error {
-	b.mu.Lock()
+	err := b.acc.DeleteUser(context.Background(), id)
+	b.mu.Lock() // gone once the account is: the test checks both
 	b.deleted = append(b.deleted, id)
 	b.mu.Unlock()
-	return b.acc.DeleteUser(context.Background(), id)
+	return err
 }
 
 func (b *guestBouncer) ClientsByUser() map[int64]int {

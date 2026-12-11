@@ -269,7 +269,9 @@ func (p *Provisioner) network(ctx context.Context, userID int64) (store.Network,
 			return n, true, nil
 		}
 	}
-	if len(nets) == 1 {
+	// with user networks a lone network may be one the user added: never
+	// turn it into the managed one
+	if len(nets) == 1 && p.Mode.UserNetworks() == 0 {
 		return nets[0], true, nil
 	}
 	return store.Network{}, false, nil

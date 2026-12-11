@@ -10,11 +10,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/4evrd/evrd/internal/accounts"
 	"github.com/4evrd/evrd/internal/managed"
+	"github.com/4evrd/evrd/internal/outbound"
 	"github.com/4evrd/evrd/internal/store"
 )
 
@@ -62,7 +64,74 @@ func (se *session) managedText(key string) (string, bool) {
 	if !ok {
 		return "", false
 	}
+	if se.up != nil && !m.IsNetwork(se.net) {
+		return m.TextOn(name, orElse(se.unick, se.nick), se.net.Name), true
+	}
 	return m.Text(name, orElse(se.unick, se.nick)), true
+}
+
+// userNetworksOn reports whether managed accounts may add networks of
+// their own (managed_user_networks).
+func (se *session) userNetworksOn() bool {
+	return se.srv.managed != nil && se.srv.managed.UserNetworks() > 0
+}
+
+// managedBouncerOK reports whether a managed client may run the BOUNCER
+// subcommand sub on netid id ("" none), failing it when not: guests have
+// only their session, and the managed network can't be changed or removed.
+func (se *session) managedBouncerOK(sub, id string) bool {
+	if !se.isManaged() {
+		return true
+	}
+	if se.acct.Guest {
+		se.bouncerFail("ACCOUNT_REQUIRED", sub, "Sign in to add networks")
+		return false
+	}
+	if id == "" {
+		return true
+	}
+	nets, _ := se.srv.acc.ListNetworks(context.Background(), se.uid)
+	for _, n := range nets {
+		if strconv.FormatInt(n.ID, 10) == id && se.srv.managed.IsNetwork(n) {
+			se.bouncerFail("UNKNOWN_ERROR", sub, id, "This network can't be changed")
+			return false
+		}
+	}
+	return true
+}
+
+// publicHost is outbound.PublicHost (tests reach servers on loopback).
+var publicHost = outbound.PublicHost
+
+// managedAddOK checks a network a managed account adds: within
+// managed_user_networks, and at a public address (the dialer checks the
+// address a name resolves to again when it connects).
+func (se *session) managedAddOK(n store.Network) bool {
+	if !se.isManaged() {
+		return true
+	}
+	const sub = "ADDNETWORK"
+	m := se.srv.managed
+	if m.IsNetwork(n) {
+		se.bouncerFail("INVALID_ATTRIBUTE", sub, "*", "name", "You already have a network called "+n.Name)
+		return false
+	}
+	if !publicHost(n.Host) {
+		se.bouncerFail("INVALID_ATTRIBUTE", sub, "*", "host", "That server isn't reachable from here")
+		return false
+	}
+	nets, _ := se.srv.acc.ListNetworks(context.Background(), se.uid)
+	own := 0
+	for _, o := range nets {
+		if !m.IsNetwork(o) {
+			own++
+		}
+	}
+	if own >= m.UserNetworks() {
+		se.bouncerFail("UNKNOWN_ERROR", sub, "*", fmt.Sprintf("You can have %d networks of your own", m.UserNetworks()))
+		return false
+	}
+	return true
 }
 
 // channelNotice sends a notice from the server to ch, unless its text is
@@ -80,9 +149,17 @@ func (se *session) channelNotice(ch, key string, args ...any) {
 func (se *session) managedWelcome() {
 	n, name := se.unick, se.serverName()
 	cfg := se.srv.managed.Config()
+	network := cfg.Network
+	if se.up != nil && !se.srv.managed.IsNetwork(se.net) {
+		network = se.net.Name // one of the user's own
+	} else if se.up == nil && se.userNetworksOn() && !se.acct.Guest {
+		network = "" // a bouncer connection, on no network
+	}
 	se.send(fmt.Sprintf(":%s 001 %s :%s", name, n, ircText(se.tr("welcome.network"))))
 	se.send(fmt.Sprintf(":%s 002 %s :Your host is %s", name, n, name))
-	se.send(fmt.Sprintf(":%s 003 %s :This server is part of %s", name, n, cfg.Network))
+	if network != "" {
+		se.send(fmt.Sprintf(":%s 003 %s :This server is part of %s", name, n, network))
+	}
 	se.send(fmt.Sprintf(":%s 004 %s %s %s o o", name, n, name, name))
 	se.sendISupport()
 	if se.quick || len(cfg.MOTD) == 0 {
@@ -114,7 +191,13 @@ func (se *session) managedISupport(toks []string) []string {
 // bouncer's commands and nicks. It reports whether it took the line.
 func (se *session) managedCommand(cmd string, params []string) bool {
 	switch cmd {
-	case "BOUNCER", "ZNC", "DETACH":
+	case "BOUNCER":
+		if se.userNetworksOn() {
+			return false // bouncerCommand keeps the managed network safe
+		}
+		se.numeric("421", cmd+" :Unknown command")
+		return true
+	case "ZNC", "DETACH":
 		se.numeric("421", cmd+" :Unknown command")
 		return true
 	case "PRIVMSG", "NOTICE", "TAGMSG":
@@ -170,7 +253,9 @@ func (se *session) managedNetwork(u store.User) (store.Network, bool) {
 			return n, true
 		}
 	}
-	if len(nets) == 1 {
+	// a lone network under another name (the config renamed it) — unless
+	// it may be one the user added
+	if len(nets) == 1 && !se.userNetworksOn() {
 		return nets[0], true
 	}
 	return store.Network{}, false
