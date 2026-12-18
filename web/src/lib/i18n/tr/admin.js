@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'Kullanıcı başına ağ',
   'admin.clientsPerUser': 'Kullanıcı başına istemci',
   'admin.backlogPerChannel': 'Kanal başına geçmiş',
+  'admin.playbackPerBuffer': 'Arabellek başına en fazla oynatma',
   'admin.nLines': '{lines} satır',
   'admin.unlimited': 'Sınırsız',
   'admin.defaultsHelp': 'Bunları evrd.conf içinde değiştir. Kullanıcı başına sınırlar, Kullanıcılar sayfasında bunların yerine geçer.',

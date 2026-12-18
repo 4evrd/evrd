@@ -517,6 +517,9 @@ type Limits struct {
 	MaxNetworks  int
 	MaxClients   int
 	BacklogLines int
+	// MaxPlayback is the most lines a buffer may play back to an IRC client
+	// as it attaches (the user's and each buffer's playback setting).
+	MaxPlayback int
 }
 
 // DefaultIRCSTS is how long clients keep to TLS (sts) by default: a day,
@@ -549,7 +552,7 @@ func Default() *Config {
 			ZNCPasswordDays:  90,
 			WebChatDays:      30,
 		},
-		Limits:            Limits{MaxNetworks: 0, MaxClients: 0, BacklogLines: 2000},
+		Limits:            Limits{MaxNetworks: 0, MaxClients: 0, BacklogLines: 2000, MaxPlayback: 500},
 		Outbound:          Outbound{ConnectRate: 5, PreferIPv6: true},
 		ClientPingTimeout: 60 * time.Second,
 		Metrics:           Metrics{Interval: 15 * time.Second},
@@ -962,6 +965,8 @@ func (c *Config) set(key, val string) error {
 		c.Limits.MaxClients, err = strconv.Atoi(val)
 	case "backlog_lines":
 		c.Limits.BacklogLines, err = strconv.Atoi(val)
+	case "max_playback":
+		c.Limits.MaxPlayback, err = strconv.Atoi(val)
 	default:
 		return fmt.Errorf("unknown directive")
 	}

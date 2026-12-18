@@ -80,6 +80,9 @@ var Specs = []Spec{
 	{Key: "backlog_lines", Group: "Limits", Label: "Backlog per buffer", Kind: "int",
 		Help: "Lines kept per channel or query, pruned every 10 minutes. 0 keeps everything.",
 		get:  func(c *Config) string { return strconv.Itoa(c.Limits.BacklogLines) }},
+	{Key: "max_playback", Group: "Limits", Label: "Most playback per buffer", Kind: "int",
+		Help: "The most lines a channel or query can play back when an IRC client connects; users choose up to this. 0 is unlimited. Admins can override it per user.",
+		get:  func(c *Config) string { return strconv.Itoa(c.Limits.MaxPlayback) }},
 
 	{Key: "connect_rate", Group: "Connections", Label: "Connects per second", Kind: "float",
 		Help: "The most new connections per second to one server host, per node, so reconnect storms are spread out. 0 is unlimited.",

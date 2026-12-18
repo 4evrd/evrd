@@ -191,7 +191,7 @@
     </div>
   {:else if tab === 'bouncer'}
     <div role="tabpanel" id="bouncer" aria-labelledby="t-bouncer" class="card">
-      <BouncerSettings value={me.settings} save={saveBouncer} {myIP} />
+      <BouncerSettings value={me.settings} save={saveBouncer} maxLines={me.limits?.maxPlayback ?? 500} {myIP} />
     </div>
   {:else if tab === 'security'}
     <div role="tabpanel" id="security" aria-labelledby="t-security" class="card">

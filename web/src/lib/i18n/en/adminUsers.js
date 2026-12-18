@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Max networks',
   'adminUsers.maxClients': 'Max clients',
   'adminUsers.backlogLines': 'Backlog lines',
+  'adminUsers.maxPlayback': 'Most playback lines',
   'adminUsers.default': 'default',
   'adminUsers.limitsHelp': 'Empty uses the server default. 0 is unlimited (0 backlog lines keeps everything).',
   'adminUsers.saving': 'Saving…',

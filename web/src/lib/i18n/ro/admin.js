@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'Rețele per utilizator',
   'admin.clientsPerUser': 'Clienți per utilizator',
   'admin.backlogPerChannel': 'Istoric per canal',
+  'admin.playbackPerBuffer': 'Redare maximă per buffer',
   'admin.nLines': '{lines} linii',
   'admin.unlimited': 'Nelimitat',
   'admin.defaultsHelp': 'Modifică-le în evrd.conf. Limitele per utilizator de pe pagina Utilizatori au prioritate.',

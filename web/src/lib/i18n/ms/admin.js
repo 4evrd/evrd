@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'Rangkaian setiap pengguna',
   'admin.clientsPerUser': 'Klien setiap pengguna',
   'admin.backlogPerChannel': 'Backlog setiap saluran',
+  'admin.playbackPerBuffer': 'Main semula maksimum setiap penimbal',
   'admin.nLines': '{lines} baris',
   'admin.unlimited': 'Tanpa had',
   'admin.defaultsHelp': 'Tukar ini dalam evrd.conf. Had setiap pengguna mengatasinya di halaman Pengguna.',

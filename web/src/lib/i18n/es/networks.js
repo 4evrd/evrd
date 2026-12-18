@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Vaciar solo cambia la reproducción: el chat web y el historial conservan cada línea.',
   'networks.playback.none': 'Aún no hay búferes. Los canales y mensajes privados aparecerán aquí cuando los haya.',
   'networks.playback.badLines': 'Las líneas son un número entero de 0 a {max}, o vacío para el valor por defecto.',
+  'networks.playback.badLinesAny': 'Las líneas son un número entero, 0 o más, o vacío para el valor por defecto.',
   'networks.playback.saved': 'Reproducción de {buffer} guardada.',
   'networks.playback.savedNetwork': 'Líneas de reproducción de {name} guardadas.',
   'networks.playback.cleared': '{buffer} vaciado.',

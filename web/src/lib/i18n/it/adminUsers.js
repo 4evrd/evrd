@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Reti massime',
   'adminUsers.maxClients': 'Client massimi',
   'adminUsers.backlogLines': 'Righe di cronologia',
+  'adminUsers.maxPlayback': 'Righe di riproduzione max',
   'adminUsers.default': 'predefinito',
   'adminUsers.limitsHelp': 'Se vuoto, usa il valore predefinito del server. 0 vuol dire illimitato (0 righe di cronologia conserva tutto).',
   'adminUsers.saving': 'Salvataggio…',

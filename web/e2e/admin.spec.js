@@ -111,12 +111,15 @@ test('per-user limits override the server defaults', async ({ page }) => {
     await d.getByLabel('Max networks').fill('1')
     await d.getByLabel('Max clients').fill('2')
     await d.getByLabel('Backlog lines').fill('500')
+    await d.getByLabel('Most playback lines').fill('100')
     await page.getByRole('button', { name: 'Save limits' }).click()
     await expect(page.getByText(`Saved limits for ${u.name}`)).toBeVisible()
     await page.goto('/admin/users')
     await expect(row(page, u.name)).toContainText('0 / 1')
     await expect(row(page, u.name)).toContainText('0 / 2')
-    expect((await u.api.get('/api/me')).limits).toMatchObject({ maxNetworks: 1, maxClients: 2, backlogLines: 500 })
+    expect((await u.api.get('/api/me')).limits).toMatchObject({ maxNetworks: 1, maxClients: 2, backlogLines: 500, maxPlayback: 100 })
+    // the playback cap bites too: more than 100 lines is refused
+    await expect(u.api.patch('/api/me', { settings: { playbackLines: 101 } })).rejects.toThrow(/0–100/)
 
     // the limit bites: a second network is refused
     await addNetwork(u.api, { name: 'One', nick: u.name })
@@ -129,6 +132,7 @@ test('per-user limits override the server defaults', async ({ page }) => {
     await d.getByLabel('Max networks').fill('')
     await d.getByLabel('Max clients').fill('')
     await d.getByLabel('Backlog lines').fill('')
+    await d.getByLabel('Most playback lines').fill('')
     await page.getByRole('button', { name: 'Save limits' }).click()
     await expect(page.getByText(`Saved limits for ${u.name}`)).toBeVisible()
     await page.goto('/admin/users')

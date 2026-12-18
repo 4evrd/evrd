@@ -168,6 +168,7 @@
             <div class="kv"><div class="od-field"><span class="k">{t('admin.networksPerUser')}</span><span class="v">{limit(ov.defaults.maxNetworks)}</span></div></div>
             <div class="kv"><div class="od-field"><span class="k">{t('admin.clientsPerUser')}</span><span class="v">{limit(ov.defaults.maxClients)}</span></div></div>
             <div class="kv"><div class="od-field"><span class="k">{t('admin.backlogPerChannel')}</span><span class="v">{ov.defaults.backlogLines ? t('admin.nLines', { lines: ov.defaults.backlogLines.toLocaleString(i18n.intl) }) : t('admin.unlimited')}</span></div></div>
+            <div class="kv"><div class="od-field"><span class="k">{t('admin.playbackPerBuffer')}</span><span class="v">{ov.defaults.maxPlayback ? t('admin.nLines', { lines: ov.defaults.maxPlayback.toLocaleString(i18n.intl) }) : t('admin.unlimited')}</span></div></div>
           </div>
           <p class="desc" style="margin-top:var(--s3);font-size:var(--fs-xs)">{t('admin.defaultsHelp')}</p>
         </section>

@@ -327,7 +327,10 @@ func (s *Handlers) importNetwork(ctx context.Context, u store.User, x *netfile.N
 	for buf, set := range pb {
 		err := s.b.UpdatePlayback(n.ID, []string{buf}, func(bp *store.BufferPlayback) {
 			if set.Lines != nil {
-				l := min(max(*set.Lines, 0), maxPlaybackLines)
+				l := max(*set.Lines, 0)
+				if lim := s.acc.LimitsFor(u).MaxPlayback; lim > 0 {
+					l = min(l, lim)
+				}
 				bp.Lines = &l
 			}
 			if set.AutoClear != nil && buf != "" {

@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Maks. network',
   'adminUsers.maxClients': 'Maks. klien',
   'adminUsers.backlogLines': 'Baris backlog',
+  'adminUsers.maxPlayback': 'Baris putar ulang maks.',
   'adminUsers.default': 'bawaan',
   'adminUsers.limitsHelp': 'Kosong berarti memakai bawaan server. 0 berarti tak terbatas (0 baris backlog menyimpan semuanya).',
   'adminUsers.saving': 'Menyimpan…',

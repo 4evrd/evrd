@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Golirea schimbă doar redarea: chatul web și istoricul păstrează fiecare linie.',
   'networks.playback.none': 'Niciun buffer încă. Canalele și mesajele private apar aici imediat ce există.',
   'networks.playback.badLines': 'Liniile sunt un număr întreg de la 0 la {max} sau gol pentru valoarea implicită.',
+  'networks.playback.badLinesAny': 'Liniile sunt un număr întreg, 0 sau mai mult, sau gol pentru valoarea implicită.',
   'networks.playback.saved': 'Redarea pentru {buffer} a fost salvată.',
   'networks.playback.savedNetwork': 'Liniile de redare pentru {name} au fost salvate.',
   'networks.playback.cleared': '{buffer} a fost golit.',

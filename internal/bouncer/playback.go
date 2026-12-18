@@ -27,6 +27,9 @@ type Playback struct {
 	// lines when it was last on (nil: never, or no device).
 	Device   string
 	DeviceAt *time.Time
+	// Max is the account's max_playback limit (0: unlimited); a setting
+	// above it plays back Max lines.
+	Max int
 }
 
 // DevicePlayback is Playback for a device: its auto-clearing buffers play
@@ -72,16 +75,24 @@ func (p Playback) Own(name string) store.BufferPlayback { return p.Buffers[strin
 // NetworkLines is the network's line count: its own, else the account's.
 func (p Playback) NetworkLines() int {
 	if l := p.Buffers[""].Lines; l != nil {
-		return *l
+		return p.capped(*l)
 	}
-	return p.User.PlaybackLines
+	return p.capped(p.User.PlaybackLines)
+}
+
+// capped holds a line count to Max.
+func (p Playback) capped(n int) int {
+	if p.Max > 0 {
+		return min(n, p.Max)
+	}
+	return n
 }
 
 // Lines is how many lines a buffer plays back: its own setting, else the
 // network's, else the account's.
 func (p Playback) Lines(name string) int {
 	if l := p.Own(name).Lines; l != nil {
-		return *l
+		return p.capped(*l)
 	}
 	return p.NetworkLines()
 }

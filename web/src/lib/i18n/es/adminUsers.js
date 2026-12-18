@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Máx. redes',
   'adminUsers.maxClients': 'Máx. clientes',
   'adminUsers.backlogLines': 'Líneas de historial',
+  'adminUsers.maxPlayback': 'Líneas de reproducción máx.',
   'adminUsers.default': 'por defecto',
   'adminUsers.limitsHelp': 'Vacío usa el valor por defecto del servidor. 0 es ilimitado (0 líneas de historial lo guarda todo).',
   'adminUsers.saving': 'Guardando…',

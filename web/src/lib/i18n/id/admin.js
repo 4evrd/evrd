@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'Network per user',
   'admin.clientsPerUser': 'Klien per user',
   'admin.backlogPerChannel': 'Backlog per channel',
+  'admin.playbackPerBuffer': 'Putar ulang maksimum per buffer',
   'admin.nLines': '{lines} baris',
   'admin.unlimited': 'Tak terbatas',
   'admin.defaultsHelp': 'Ubah nilai ini di evrd.conf. Batas per user di halaman User akan menimpanya.',

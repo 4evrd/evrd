@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Mengosongkan hanya mengubah main semula: sembang web dan sejarah menyimpan setiap baris.',
   'networks.playback.none': 'Belum ada penimbal. Saluran dan mesej peribadi muncul di sini apabila ada.',
   'networks.playback.badLines': 'Baris ialah nombor bulat dari 0 hingga {max}, atau kosong untuk lalai.',
+  'networks.playback.badLinesAny': 'Baris ialah nombor bulat, 0 atau lebih, atau kosong untuk lalai.',
   'networks.playback.saved': 'Main semula untuk {buffer} disimpan.',
   'networks.playback.savedNetwork': 'Baris main semula untuk {name} disimpan.',
   'networks.playback.cleared': '{buffer} dikosongkan.',

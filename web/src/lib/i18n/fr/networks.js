@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Vider ne change que la rediffusion : le chat web et l’historique gardent chaque ligne.',
   'networks.playback.none': 'Pas encore de tampons. Les salons et messages privés apparaîtront ici dès qu’il y en aura.',
   'networks.playback.badLines': 'Le nombre de lignes est un entier de 0 à {max}, ou vide pour la valeur par défaut.',
+  'networks.playback.badLinesAny': 'Le nombre de lignes est un entier, 0 ou plus, ou vide pour la valeur par défaut.',
   'networks.playback.saved': 'Rediffusion enregistrée pour {buffer}.',
   'networks.playback.savedNetwork': 'Lignes de rediffusion enregistrées pour {name}.',
   'networks.playback.cleared': '{buffer} vidé.',

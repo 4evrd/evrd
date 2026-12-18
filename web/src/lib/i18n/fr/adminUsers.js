@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Réseaux max.',
   'adminUsers.maxClients': 'Clients max.',
   'adminUsers.backlogLines': 'Lignes d’historique',
+  'adminUsers.maxPlayback': 'Lignes de relecture max.',
   'adminUsers.default': 'défaut',
   'adminUsers.limitsHelp': 'Vide = la valeur par défaut du serveur. 0 = illimité (0 ligne d’historique garde tout).',
   'adminUsers.saving': 'Enregistrement…',

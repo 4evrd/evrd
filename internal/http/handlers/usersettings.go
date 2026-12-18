@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -27,10 +28,13 @@ type userSettingsInput struct {
 	AllowedHosts         *[]string          `json:"allowedHosts"`
 }
 
-// maxPlaybackLines caps PlaybackLines.
-const maxPlaybackLines = 500
+// playbackFits reports whether lines is a playback setting within max (the
+// user's max_playback limit; 0 is unlimited).
+func playbackFits(lines, max int) bool { return lines >= 0 && (max == 0 || lines <= max) }
 
-func (in userSettingsInput) apply(u *store.User) error {
+// apply checks and sets the settings on u; maxPlayback is the user's
+// max_playback limit.
+func (in userSettingsInput) apply(u *store.User, maxPlayback int) error {
 	bad := func(msg string) error { return &accounts.ValidationError{Message: msg} }
 	if in.DefaultIdent != nil {
 		v := strings.TrimSpace(*in.DefaultIdent)
@@ -50,8 +54,11 @@ func (in userSettingsInput) apply(u *store.User) error {
 		u.BindHost = strings.TrimSpace(*in.BindHost)
 	}
 	if in.PlaybackLines != nil {
-		if *in.PlaybackLines < 0 || *in.PlaybackLines > maxPlaybackLines {
-			return bad("playback is 0–500 lines")
+		if !playbackFits(*in.PlaybackLines, maxPlayback) {
+			if maxPlayback == 0 {
+				return bad("playback is 0 lines or more")
+			}
+			return bad(fmt.Sprintf("playback is 0–%d lines", maxPlayback))
 		}
 		u.PlaybackLines = *in.PlaybackLines
 	}

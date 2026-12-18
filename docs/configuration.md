@@ -46,7 +46,7 @@ are stored in the database and win over the file (see below).
 | `znc_password_days` | `90` | how long an account made from a ZNC config keeps its unused ZNC password; see [exporting and importing networks](#exporting-and-importing-networks) |
 | `irc_mfa`, `irc_mfa_client_passwords` | `optional`, `no` | a second factor (authenticator app) for IRC sign-ins with a password: `off`, `optional` (each user's choice on *Account → Security*) or `required` (everyone; users can't turn it off); `irc_mfa_client_passwords` asks for it with IRC client passwords too. See [the IRC clients guide](irc-clients.md#a-second-factor) |
 | `sso_irc_password` | `off` | let SSO accounts use their provider password in IRC clients: `password_grant`, `ldap` or `logto`, each with settings of its own; see [SSO passwords in IRC clients](#sso-passwords-in-irc-clients) |
-| `max_networks`, `max_clients`, `backlog_lines` | `0`, `0`, `2000` | per-user defaults (0 = unlimited); admins override per user |
+| `max_networks`, `max_clients`, `backlog_lines`, `max_playback` | `0`, `0`, `2000`, `500` | per-user defaults (0 = unlimited); admins override per user |
 | `connect_rate` | `5` | most new connections per second to one IRC server host, per node |
 | `client_ping_timeout` | `60s` | evrd pings an IRC client that has said nothing for 90 seconds and drops it when it doesn't answer within this long; `0` never pings |
 | `prefer_ipv6` | `yes` | connect to IRC servers over IPv6 first, falling back to IPv4; `no` tries IPv4 first. With only IPv4 `upstream_bind` addresses, IPv4 goes first either way |
@@ -73,7 +73,7 @@ Environment — those are locked in the UI). **Reset** removes a value set here,
 falling back to evrd.conf or the default.
 
 **Editable:** `irc_host`, `public_url`, `max_networks`, `max_clients`,
-`backlog_lines`, `connect_rate`, `client_ping_timeout`, `prefer_ipv6`, `bindhost`, `network_directory`, `update_check`, `self_update`, `tls`, `acme_email`, `acme_hosts`,
+`backlog_lines`, `max_playback`, `connect_rate`, `client_ping_timeout`, `prefer_ipv6`, `bindhost`, `network_directory`, `update_check`, `self_update`, `tls`, `acme_email`, `acme_hosts`,
 `acme_ca`, `tls_cert`, `tls_key`, `password_login`, `session_ttl`,
 `cookie_secure`, `web_chat_origins`, `web_chat_network`, `web_chat_days`, the `oidc_*` directives, `otel_endpoint`, `otel_interval`,
 `metrics_url`. Most apply live on every node within a few seconds; `public_url`,
@@ -261,7 +261,10 @@ environment variables or *Settings*, where they're stored encrypted when
 
 **Limits** (server defaults; admins override per user, 0 = unlimited):
 `max_networks 0` (unlimited by default), `max_clients 0` (attached IRC clients at once; unlimited by default),
-`backlog_lines 2000` (kept per channel, pruned every 10 minutes).
+`backlog_lines 2000` (kept per channel, pruned every 10 minutes),
+`max_playback 500` (the most lines a channel or query plays back when an IRC
+client connects; users choose their own playback up to this, and a setting
+above it plays this many).
 
 **Suspending** a user signs them out everywhere, drops their IRC clients and
 disconnects their networks; lifting it reconnects them. The last active admin

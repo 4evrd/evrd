@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Máx. de redes',
   'adminUsers.maxClients': 'Máx. de clientes',
   'adminUsers.backlogLines': 'Linhas de backlog',
+  'adminUsers.maxPlayback': 'Linhas de reprodução máx.',
   'adminUsers.default': 'padrão',
   'adminUsers.limitsHelp': 'Vazio usa o padrão do servidor. 0 é ilimitado (0 linhas de backlog guarda tudo).',
   'adminUsers.saving': 'Salvando…',

@@ -15,6 +15,7 @@ func (s *Handlers) adminUserDTO(u store.User) map[string]any {
 	d := s.userDTO(u)
 	d["overrides"] = map[string]*int{
 		"maxNetworks": u.MaxNetworks, "maxClients": u.MaxClients, "backlogLines": u.BacklogLines,
+		"maxPlayback": u.MaxPlayback,
 	}
 	return d
 }
@@ -110,6 +111,7 @@ func (s *Handlers) AdminUpdateUser(w http.ResponseWriter, r *http.Request) {
 			MaxNetworks  *int `json:"maxNetworks"`
 			MaxClients   *int `json:"maxClients"`
 			BacklogLines *int `json:"backlogLines"`
+			MaxPlayback  *int `json:"maxPlayback"`
 		} `json:"limits"`
 		// Bouncer settings, as the user edits them; admins may use any bind
 		// host and lock it (denySetBindHost).
@@ -144,20 +146,20 @@ func (s *Handlers) AdminUpdateUser(w http.ResponseWriter, r *http.Request) {
 		u.Email = strings.TrimSpace(*in.Email)
 	}
 	if l := in.Limits; l != nil {
-		for _, v := range []*int{l.MaxNetworks, l.MaxClients, l.BacklogLines} {
+		for _, v := range []*int{l.MaxNetworks, l.MaxClients, l.BacklogLines, l.MaxPlayback} {
 			if v != nil && *v < 0 {
 				s.say(w, r, http.StatusUnprocessableEntity, "web.negativeLimits")
 				return
 			}
 		}
-		u.MaxNetworks, u.MaxClients, u.BacklogLines = l.MaxNetworks, l.MaxClients, l.BacklogLines
+		u.MaxNetworks, u.MaxClients, u.BacklogLines, u.MaxPlayback = l.MaxNetworks, l.MaxClients, l.BacklogLines, l.MaxPlayback
 	}
 	if err := s.acc.GuardAdminChange(before, u.IsAdmin() && !u.Suspended); err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	if in.Settings != nil {
-		if err := in.Settings.apply(&u); err != nil {
+		if err := in.Settings.apply(&u, s.acc.LimitsFor(u).MaxPlayback); err != nil {
 			s.fail(w, r, err)
 			return
 		}

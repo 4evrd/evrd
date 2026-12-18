@@ -78,7 +78,7 @@ func (s *Handlers) UpdateMe(w http.ResponseWriter, r *http.Request) {
 	}
 	before := u
 	if in.Settings != nil {
-		if err := in.Settings.apply(&u); err != nil {
+		if err := in.Settings.apply(&u, s.acc.LimitsFor(u).MaxPlayback); err != nil {
 			s.fail(w, r, err)
 			return
 		}

@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Mengosongkan hanya mengubah pemutaran: obrolan web dan riwayat menyimpan setiap baris.',
   'networks.playback.none': 'Belum ada buffer. Kanal dan pesan pribadi muncul di sini setelah ada.',
   'networks.playback.badLines': 'Baris adalah bilangan bulat dari 0 sampai {max}, atau kosong untuk bawaan.',
+  'networks.playback.badLinesAny': 'Baris adalah bilangan bulat, 0 atau lebih, atau kosong untuk bawaan.',
   'networks.playback.saved': 'Pemutaran untuk {buffer} disimpan.',
   'networks.playback.savedNetwork': 'Baris pemutaran untuk {name} disimpan.',
   'networks.playback.cleared': '{buffer} dikosongkan.',
