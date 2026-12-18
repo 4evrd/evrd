@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Max. Netzwerke',
   'adminUsers.maxClients': 'Max. Clients',
   'adminUsers.backlogLines': 'Backlog-Zeilen',
+  'adminUsers.maxPlayback': 'Höchste Wiedergabezeilen',
   'adminUsers.default': 'Standard',
   'adminUsers.limitsHelp': 'Leer nutzt den Server-Standard. 0 heißt unbegrenzt (bei 0 Backlog-Zeilen bleibt alles erhalten).',
   'adminUsers.saving': 'Wird gespeichert…',

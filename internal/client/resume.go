@@ -73,5 +73,5 @@ func (se *session) sayMore(buffer string, n int, from time.Time) {
 		return
 	}
 	more := len(msgs) - n
-	se.say("playback.more", "count", more, "buffer", buffer, "lines", min(more+n, maxPlayback))
+	se.say("playback.more", "count", more, "buffer", buffer, "lines", se.capPlayback(more+n))
 }

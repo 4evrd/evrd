@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'Networks per user',
   'admin.clientsPerUser': 'Clients per user',
   'admin.backlogPerChannel': 'Backlog per channel',
+  'admin.playbackPerBuffer': 'Most playback per buffer',
   'admin.nLines': '{lines} lines',
   'admin.unlimited': 'Unlimited',
   'admin.defaultsHelp': 'Change these in evrd.conf. Per-user limits override them on the Users page.',

@@ -161,7 +161,7 @@ over the file; environment variables win over both). Things you might set:
 | | |
 |---|---|
 | `public_url`, `irc_host` | where users reach the web app and point IRC clients |
-| `max_networks`, `max_clients`, `backlog_lines` | per-user limits (0 = unlimited) |
+| `max_networks`, `max_clients`, `backlog_lines`, `max_playback` | per-user limits (0 = unlimited) |
 | `oidc_issuer`, `oidc_client_id`, `oidc_client_secret` | single sign-on with any OpenID Connect provider |
 | `password_login` | turn password sign-in off when everyone uses SSO |
 | `tls_cert`, `tls_key` | a real certificate for IRC clients |

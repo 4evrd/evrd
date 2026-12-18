@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'ユーザーあたりのネットワーク数',
   'admin.clientsPerUser': 'ユーザーあたりのクライアント数',
   'admin.backlogPerChannel': 'チャンネルあたりのバックログ',
+  'admin.playbackPerBuffer': 'バッファごとの最大再生行数',
   'admin.nLines': '{lines} 行',
   'admin.unlimited': '無制限',
   'admin.defaultsHelp': 'これらは evrd.conf で変更します。ユーザーごとの上限は「ユーザー」ページで上書きできます。',

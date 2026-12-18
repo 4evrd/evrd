@@ -46,6 +46,7 @@ type User struct {
 	MaxNetworks  *int
 	MaxClients   *int
 	BacklogLines *int
+	MaxPlayback  *int
 
 	// Defaults that prefill a new network.
 	DefaultNick     string

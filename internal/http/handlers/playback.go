@@ -20,6 +20,7 @@ func (s *Handlers) playbackDTO(n store.Network, u store.User) (map[string]any, e
 	if err != nil {
 		return nil, err
 	}
+	p.Max = s.acc.LimitsFor(u).MaxPlayback
 	bufs := []map[string]any{}
 	for _, name := range s.b.BufferNames(n) {
 		own := p.Own(name)
@@ -33,7 +34,7 @@ func (s *Handlers) playbackDTO(n store.Network, u store.User) (map[string]any, e
 	return map[string]any{
 		"lines": p.Own("").Lines, "playsLines": p.NetworkLines(),
 		"defaults": map[string]any{"lines": u.PlaybackLines, "autoClearChannels": u.AutoClearChanBuffer, "autoClearQueries": u.AutoClearQueryBuffer},
-		"lastOn":   unixT(p.LastOn), "buffers": bufs, "max": maxPlaybackLines,
+		"lastOn":   unixT(p.LastOn), "buffers": bufs, "max": p.Max,
 	}, nil
 }
 
@@ -73,8 +74,13 @@ func (s *Handlers) SetPlayback(w http.ResponseWriter, r *http.Request) {
 	var lines *int
 	if len(in.Lines) > 0 && !null(in.Lines) {
 		var v int
-		if json.Unmarshal(in.Lines, &v) != nil || v < 0 || v > maxPlaybackLines {
-			s.say(w, r, http.StatusBadRequest, "web.lines", "max", maxPlaybackLines)
+		max := s.acc.LimitsFor(auth.User(r)).MaxPlayback
+		if json.Unmarshal(in.Lines, &v) != nil || !playbackFits(v, max) {
+			if max == 0 {
+				s.say(w, r, http.StatusBadRequest, "web.linesAny")
+			} else {
+				s.say(w, r, http.StatusBadRequest, "web.lines", "max", max)
+			}
 			return
 		}
 		lines = &v

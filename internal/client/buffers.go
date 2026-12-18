@@ -37,7 +37,28 @@ func (se *session) playRules() bouncer.Playback {
 	if err != nil {
 		se.srv.log.Warn("load buffer playback", "network", se.net.ID, "err", err)
 	}
+	p.Max = se.maxPlayback()
 	return p
+}
+
+// maxPlayback is the account's max_playback limit: the most lines a
+// buffer plays back (0: unlimited).
+func (se *session) maxPlayback() int { return se.srv.acc.LimitsFor(se.account()).MaxPlayback }
+
+// capPlayback holds a line count to the account's max_playback limit.
+func (se *session) capPlayback(n int) int {
+	if max := se.maxPlayback(); max > 0 {
+		return min(n, max)
+	}
+	return n
+}
+
+// maxPlaybackText is the max_playback limit for help text.
+func (se *session) maxPlaybackText() string {
+	if max := se.maxPlayback(); max > 0 {
+		return strconv.Itoa(max)
+	}
+	return se.tr("info.unlimited")
 }
 
 // device is this client's device for playback positions: its client
@@ -240,8 +261,12 @@ func (se *session) cmdSetBuffer(args []string) {
 	var lines *int
 	if args[1] != "-" {
 		v, err := strconv.Atoi(args[1])
-		if err != nil || v < 0 || v > maxPlayback {
-			se.say("setbuffer.badLines", "max", maxPlayback)
+		if max := se.maxPlayback(); err != nil || v < 0 || (max > 0 && v > max) {
+			if max == 0 {
+				se.say("setbuffer.badLinesAny")
+			} else {
+				se.say("setbuffer.badLines", "max", max)
+			}
 			return
 		}
 		lines = &v

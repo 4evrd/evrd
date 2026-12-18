@@ -300,12 +300,12 @@ func TestIRCLoginAndClientPasswords(t *testing.T) {
 }
 
 func TestLimits(t *testing.T) {
-	s, _ := newService(t, config.Limits{MaxNetworks: 3, MaxClients: 2, BacklogLines: 500})
-	if d := s.Defaults(); d != (Limits{3, 2, 500}) {
+	s, _ := newService(t, config.Limits{MaxNetworks: 3, MaxClients: 2, BacklogLines: 500, MaxPlayback: 300})
+	if d := s.Defaults(); d != (Limits{3, 2, 500, 300}) {
 		t.Fatalf("defaults: %+v", d)
 	}
-	u := store.User{MaxNetworks: intp(0), BacklogLines: intp(1000)}
-	if l := s.LimitsFor(u); l != (Limits{MaxNetworks: 0, MaxClients: 2, BacklogLines: 1000}) {
+	u := store.User{MaxNetworks: intp(0), BacklogLines: intp(1000), MaxPlayback: intp(0)}
+	if l := s.LimitsFor(u); l != (Limits{MaxNetworks: 0, MaxClients: 2, BacklogLines: 1000, MaxPlayback: 0}) {
 		t.Fatalf("overrides win, unset follow defaults: %+v", l)
 	}
 	s.SetDefaults(config.Limits{MaxClients: 7})

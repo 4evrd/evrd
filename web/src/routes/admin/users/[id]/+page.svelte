@@ -39,7 +39,7 @@
   let drops = $state(null) // /api/admin/client-drops?user={id}, the last day
   let err = $state('')
   let ovErr = $state('')
-  let lim = $state({ maxNetworks: '', maxClients: '', backlogLines: '' })
+  let lim = $state({ maxNetworks: '', maxClients: '', backlogLines: '', maxPlayback: '' })
   let limErr = $state({})
   let saving = $state(false)
   let tempPw = $state('')
@@ -49,7 +49,7 @@
     try {
       const d = await api.admin.user(id)
       cur = d
-      if (first) lim = { maxNetworks: d.overrides.maxNetworks ?? '', maxClients: d.overrides.maxClients ?? '', backlogLines: d.overrides.backlogLines ?? '' }
+      if (first) lim = { maxNetworks: d.overrides.maxNetworks ?? '', maxClients: d.overrides.maxClients ?? '', backlogLines: d.overrides.backlogLines ?? '', maxPlayback: d.overrides.maxPlayback ?? '' }
       err = ''
     } catch (e) { err = e.message }
   }
@@ -100,11 +100,11 @@
   }
   async function saveLimits(e) {
     e.preventDefault()
-    limErr = { maxNetworks: check('count', String(lim.maxNetworks)), maxClients: check('count', String(lim.maxClients)), backlogLines: check('count', String(lim.backlogLines)) }
+    limErr = { maxNetworks: check('count', String(lim.maxNetworks)), maxClients: check('count', String(lim.maxClients)), backlogLines: check('count', String(lim.backlogLines)), maxPlayback: check('count', String(lim.maxPlayback)) }
     if (Object.values(limErr).some(Boolean)) return
     const num = (v) => (String(v).trim() === '' ? null : +v)
     saving = true
-    if (await patch({ limits: { maxNetworks: num(lim.maxNetworks), maxClients: num(lim.maxClients), backlogLines: num(lim.backlogLines) } }, t('adminUsers.savedLimits', { name: cur.username }))) loadOverview()
+    if (await patch({ limits: { maxNetworks: num(lim.maxNetworks), maxClients: num(lim.maxClients), backlogLines: num(lim.backlogLines), maxPlayback: num(lim.maxPlayback) } }, t('adminUsers.savedLimits', { name: cur.username }))) loadOverview()
     saving = false
   }
   async function saveBouncer(settings, denySetBindHost) {
@@ -272,6 +272,7 @@
           <Field id="l-net" label={t('adminUsers.maxNetworks')} err={limErr.maxNetworks}><input class="input mono" id="l-net" inputmode="numeric" placeholder={t('adminUsers.default')} bind:value={lim.maxNetworks} /></Field>
           <Field id="l-cli" label={t('adminUsers.maxClients')} err={limErr.maxClients}><input class="input mono" id="l-cli" inputmode="numeric" placeholder={t('adminUsers.default')} bind:value={lim.maxClients} /></Field>
           <Field id="l-back" label={t('adminUsers.backlogLines')} err={limErr.backlogLines}><input class="input mono" id="l-back" inputmode="numeric" placeholder={t('adminUsers.default')} bind:value={lim.backlogLines} /></Field>
+          <Field id="l-play" label={t('adminUsers.maxPlayback')} err={limErr.maxPlayback}><input class="input mono" id="l-play" inputmode="numeric" placeholder={t('adminUsers.default')} bind:value={lim.maxPlayback} /></Field>
         </div>
         <span class="help">{t('adminUsers.limitsHelp')}</span>
         <div><button class="btn btn-primary btn-sm" type="submit" disabled={saving}>{#if saving}<span class="spinner" aria-hidden="true"></span>{t('adminUsers.saving')}{:else}<Icon name="check" />{t('adminUsers.saveLimits')}{/if}</button></div>
@@ -297,7 +298,7 @@
     {#if cur.settings}
       <details class="bouncer-admin">
         <summary class="caps">{t('adminUsers.bouncerSettings')}</summary>
-        {#key cur.id}<BouncerSettings value={cur.settings} save={saveBouncer} admin compact />{/key}
+        {#key cur.id}<BouncerSettings value={cur.settings} save={saveBouncer} maxLines={cur.limits?.maxPlayback ?? 500} admin compact />{/key}
       </details>
     {/if}
   </section>
@@ -322,7 +323,7 @@
   .cli-grid, .manage-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
   .action-list { display: grid; gap: var(--s2); }
   .action-list .row { --cols: minmax(0, 1fr) auto; }
-  .limit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  .limit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
   .bouncer-admin { margin-top: var(--s5); }
   .bouncer-admin summary { cursor: pointer; padding: var(--s2) 0; }
   @media (max-width: 899px) { .cli-grid, .manage-grid { grid-template-columns: minmax(0, 1fr); } .net-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

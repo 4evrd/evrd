@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Temizlemek yalnızca oynatmayı değiştirir: web sohbeti ve geçmiş her satırı saklar.',
   'networks.playback.none': 'Henüz arabellek yok. Kanallar ve özel mesajlar oldukça burada görünür.',
   'networks.playback.badLines': 'Satır, 0 ile {max} arasında bir tam sayıdır; varsayılan için boş bırakın.',
+  'networks.playback.badLinesAny': 'Satır, 0 veya daha büyük bir tam sayıdır; varsayılan için boş bırakın.',
   'networks.playback.saved': '{buffer} için oynatma kaydedildi.',
   'networks.playback.savedNetwork': '{name} için oynatma satırları kaydedildi.',
   'networks.playback.cleared': '{buffer} temizlendi.',

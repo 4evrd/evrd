@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Rangkaian maksimum',
   'adminUsers.maxClients': 'Klien maksimum',
   'adminUsers.backlogLines': 'Baris backlog',
+  'adminUsers.maxPlayback': 'Baris main semula maks.',
   'adminUsers.default': 'lalai',
   'adminUsers.limitsHelp': 'Kosong menggunakan lalai pelayan. 0 bermaksud tanpa had (0 baris backlog menyimpan semuanya).',
   'adminUsers.saving': 'Menyimpan…',

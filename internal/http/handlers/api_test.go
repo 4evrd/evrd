@@ -80,7 +80,7 @@ func newEnvStatus(t *testing.T, st store.Store, status evrdhttp.StatusRunner, mu
 	t.Helper()
 	cfg := config.Default()
 	cfg.Auth.CookieSecure = false
-	cfg.Limits = config.Limits{MaxNetworks: 2, MaxClients: 3, BacklogLines: 100}
+	cfg.Limits = config.Limits{MaxNetworks: 2, MaxClients: 3, BacklogLines: 100, MaxPlayback: 500}
 	for _, m := range mutate {
 		m(cfg)
 	}
@@ -432,4 +432,59 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+func TestMaxPlaybackLimit(t *testing.T) {
+	e := newEnv(t)
+	e.user("root", store.RoleAdmin)
+	alice := e.user("alice", store.RoleUser)
+	admin, c := e.login("root"), e.login("alice")
+	path := "/api/admin/users/" + strconv.Itoa(int(alice.ID))
+	playback := func(lines int) int {
+		code, _ := c.do("PATCH", "/api/me", map[string]any{"settings": map[string]any{"playbackLines": lines}})
+		return code
+	}
+
+	// the server default (500) holds until an admin raises it for alice
+	if code := playback(501); code != 422 {
+		t.Fatalf("over the default cap: got %d", code)
+	}
+	code, out := admin.do("PATCH", path, map[string]any{"limits": map[string]any{"maxPlayback": 5000}})
+	if lim := out["limits"].(map[string]any); code != 200 || lim["maxPlayback"] != 5000.0 {
+		t.Fatalf("raise cap: %d %v", code, out)
+	}
+	if code := playback(4000); code != 200 {
+		t.Fatalf("under the raised cap: got %d", code)
+	}
+	_, n := c.do("POST", "/api/networks", map[string]any{"name": "x", "host": "irc.example.org"})
+	pb := "/api/networks/" + strconv.Itoa(int(n["id"].(float64))) + "/playback"
+	if code, out := c.do("PATCH", pb, map[string]any{"buffers": []string{"#a"}, "lines": 4500}); code != 200 || out["max"] != 5000.0 {
+		t.Fatalf("buffer under the raised cap: %d %v", code, out)
+	}
+
+	// lowering it again: settings above it play back the cap
+	if code, _ := admin.do("PATCH", path, map[string]any{"limits": map[string]any{"maxPlayback": 100}}); code != 200 {
+		t.Fatalf("lower cap: %d", code)
+	}
+	code, out = c.do("GET", pb, nil)
+	if code != 200 || out["max"] != 100.0 || out["playsLines"] != 100.0 {
+		t.Fatalf("after lowering: %d %v", code, out)
+	}
+	for _, b := range out["buffers"].([]any) {
+		if bm := b.(map[string]any); bm["name"] == "#a" && (bm["lines"] != 4500.0 || bm["playsLines"] != 100.0) {
+			t.Fatalf("#a after lowering: %v", bm)
+		}
+	}
+	if code, _ := c.do("PATCH", pb, map[string]any{"buffers": []string{"#a"}, "lines": 101}); code != 400 {
+		t.Fatalf("buffer over the lowered cap: got %d", code)
+	}
+
+	// 0 is unlimited
+	admin.do("PATCH", path, map[string]any{"limits": map[string]any{"maxPlayback": 0}})
+	if code := playback(100000); code != 200 {
+		t.Fatalf("unlimited: got %d", code)
+	}
+	if code, out := c.do("GET", pb, nil); out["max"] != 0.0 || out["playsLines"] != 100000.0 {
+		t.Fatalf("unlimited playback: %d %v", code, out)
+	}
 }

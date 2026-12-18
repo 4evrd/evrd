@@ -212,12 +212,13 @@ type Limits struct {
 	MaxNetworks  int `json:"maxNetworks"`
 	MaxClients   int `json:"maxClients"`
 	BacklogLines int `json:"backlogLines"`
+	MaxPlayback  int `json:"maxPlayback"`
 }
 
 // Defaults are the server-wide limits.
 func (s *Service) Defaults() Limits {
 	d := s.limits()
-	return Limits{d.MaxNetworks, d.MaxClients, d.BacklogLines}
+	return Limits{d.MaxNetworks, d.MaxClients, d.BacklogLines, d.MaxPlayback}
 }
 
 // LimitsFor resolves a user's overrides against the server defaults.
@@ -233,6 +234,7 @@ func (s *Service) LimitsFor(u store.User) Limits {
 		MaxNetworks:  pick(u.MaxNetworks, d.MaxNetworks),
 		MaxClients:   pick(u.MaxClients, d.MaxClients),
 		BacklogLines: pick(u.BacklogLines, d.BacklogLines),
+		MaxPlayback:  pick(u.MaxPlayback, d.MaxPlayback),
 	}
 }
 

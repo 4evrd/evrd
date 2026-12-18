@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'Număr maxim de rețele',
   'adminUsers.maxClients': 'Număr maxim de clienți',
   'adminUsers.backlogLines': 'Linii de istoric',
+  'adminUsers.maxPlayback': 'Linii de redare maxime',
   'adminUsers.default': 'implicit',
   'adminUsers.limitsHelp': 'Gol înseamnă valoarea implicită a serverului. 0 înseamnă nelimitat (0 linii de istoric păstrează tot).',
   'adminUsers.saving': 'Se salvează…',

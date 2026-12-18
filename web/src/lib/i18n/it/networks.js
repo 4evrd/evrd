@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Svuotare cambia solo la riproduzione: la chat web e la cronologia conservano ogni riga.',
   'networks.playback.none': 'Ancora nessun buffer. Canali e messaggi privati compariranno qui appena ce ne saranno.',
   'networks.playback.badLines': 'Le righe sono un numero intero da 0 a {max}, o vuoto per il predefinito.',
+  'networks.playback.badLinesAny': 'Le righe sono un numero intero, 0 o più, o vuoto per il predefinito.',
   'networks.playback.saved': 'Riproduzione di {buffer} salvata.',
   'networks.playback.savedNetwork': 'Righe di riproduzione di {name} salvate.',
   'networks.playback.cleared': '{buffer} svuotato.',

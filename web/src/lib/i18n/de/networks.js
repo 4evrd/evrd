@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Leeren ändert nur die Wiedergabe: Web-Chat und Verlauf behalten jede Zeile.',
   'networks.playback.none': 'Noch keine Puffer. Channels und Privatnachrichten erscheinen hier, sobald es welche gibt.',
   'networks.playback.badLines': 'Zeilen ist eine ganze Zahl von 0 bis {max}, oder leer für den Standard.',
+  'networks.playback.badLinesAny': 'Zeilen ist eine ganze Zahl ab 0, oder leer für den Standard.',
   'networks.playback.saved': 'Wiedergabe für {buffer} gespeichert.',
   'networks.playback.savedNetwork': 'Wiedergabezeilen für {name} gespeichert.',
   'networks.playback.cleared': '{buffer} geleert.',

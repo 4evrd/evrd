@@ -26,9 +26,6 @@ import (
 
 const statusNick = "*status"
 
-// maxPlayback caps how many lines one playback sends.
-const maxPlayback = 500
-
 // statusCmd is a *status command; its description is the irc.help.<name>
 // text (internal/messages).
 type statusCmd struct {
@@ -223,7 +220,7 @@ func (se *session) cmdHelp(args []string) {
 		if !match(c.name) {
 			continue
 		}
-		row := []string{strings.ToUpper(c.name), c.args, se.tr("help."+c.name, "max", maxPlayback)}
+		row := []string{strings.ToUpper(c.name), c.args, se.tr("help."+c.name, "max", se.maxPlaybackText())}
 		if se.web == nil {
 			for i := range row {
 				row[i] = ircText(row[i]) // before padding, so the columns line up
@@ -843,7 +840,7 @@ func (se *session) cmdPlayback(args []string) {
 			se.say("playback.badLines", "lines", strconv.Quote(args[1]))
 			return
 		}
-		n = min(v, maxPlayback)
+		n = se.capPlayback(v)
 	}
 	if sent := se.playback(args[0], n); sent == 0 {
 		se.say("playback.nothing", "buffer", args[0])

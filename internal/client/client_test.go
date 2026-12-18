@@ -81,7 +81,7 @@ func newRigCaps(t *testing.T, caps string) *rig {
 	t.Cleanup(func() { st.Close() })
 	logs := &syncBuffer{}
 	log := slog.New(slog.NewTextHandler(logs, nil))
-	acc := accounts.New(st, config.Limits{MaxNetworks: 3, MaxClients: 5})
+	acc := accounts.New(st, config.Limits{MaxNetworks: 3, MaxClients: 5, MaxPlayback: 500})
 	hist, err := history.Open(filepath.Join(data, "history"))
 	if err != nil {
 		t.Fatal(err)

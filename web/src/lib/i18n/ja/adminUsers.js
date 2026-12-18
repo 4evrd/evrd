@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': '最大ネットワーク数',
   'adminUsers.maxClients': '最大クライアント数',
   'adminUsers.backlogLines': 'バックログの行数',
+  'adminUsers.maxPlayback': '最大再生行数',
   'adminUsers.default': '既定値',
   'adminUsers.limitsHelp': '空欄ならサーバーの既定値を使います。0 は無制限です（バックログの行数が 0 ならすべて保持します）。',
   'adminUsers.saving': '保存中…',

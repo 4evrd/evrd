@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'Clearing only changes playback: the web chat and history keep every line.',
   'networks.playback.none': 'No buffers yet. Channels and private messages show up here once there are some.',
   'networks.playback.badLines': 'Lines is a whole number from 0 to {max}, or empty for the default.',
+  'networks.playback.badLinesAny': 'Lines is a whole number, 0 or more, or empty for the default.',
   'networks.playback.saved': 'Saved playback for {buffer}.',
   'networks.playback.savedNetwork': 'Saved playback lines for {name}.',
   'networks.playback.cleared': 'Cleared {buffer}.',

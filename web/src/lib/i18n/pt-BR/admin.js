@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'Redes por usuário',
   'admin.clientsPerUser': 'Clientes por usuário',
   'admin.backlogPerChannel': 'Backlog por canal',
+  'admin.playbackPerBuffer': 'Reprodução máxima por buffer',
   'admin.nLines': '{lines} linhas',
   'admin.unlimited': 'Ilimitado',
   'admin.defaultsHelp': 'Mude estes valores no evrd.conf. Os limites por usuário, na página Usuários, têm prioridade sobre eles.',

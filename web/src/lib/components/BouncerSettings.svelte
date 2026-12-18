@@ -4,6 +4,7 @@
   // (admin = true) in the admin's user drawer.
   //   value  the user's settings (from the API)
   //   save   async (settings) => saved settings
+  //   maxLines  the user's max_playback limit (0: unlimited)
   import { untrack } from 'svelte'
   import Icon from './Icon.svelte'
   import Field from './Field.svelte'
@@ -13,7 +14,7 @@
   import { toast } from '$lib/ui.svelte.js'
   import { t } from '$lib/i18n.svelte.js'
 
-  let { value, save, admin = false, compact = false, myIP = '' } = $props()
+  let { value, save, maxLines = 500, admin = false, compact = false, myIP = '' } = $props()
 
   const clone = (v) => ({
     defaultIdent: v.defaultIdent || '', quitMsg: v.quitMsg || '', bindHost: v.bindHost || '', denySetBindHost: !!v.denySetBindHost,
@@ -52,7 +53,7 @@
     e.preventDefault()
     formErr = ''
     const e2 = {}
-    if (!/^\d+$/.test(f.playbackLines) || +f.playbackLines > 500) e2.playbackLines = t('account.bouncer.linesInvalid')
+    if (!/^\d+$/.test(f.playbackLines) || (maxLines > 0 && +f.playbackLines > maxLines)) e2.playbackLines = maxLines > 0 ? t('account.bouncer.linesInvalid', { max: maxLines }) : t('account.bouncer.linesInvalidAny')
     if (/[\s@!:]/.test(f.defaultIdent)) e2.defaultIdent = t('account.bouncer.identInvalid')
     if (!f.timestampFormat.trim()) e2.timestampFormat = t('account.bouncer.formatMissing')
     if (f.timezone && zones.length && !zones.includes(f.timezone) && f.timezone !== 'UTC') e2.timezone = t('account.bouncer.zoneInvalid')

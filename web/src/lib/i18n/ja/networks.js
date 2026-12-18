@@ -293,6 +293,7 @@ export default {
   'networks.playback.historyKept': 'クリアは再生だけに影響します。Web チャットと履歴にはすべての行が残ります。',
   'networks.playback.none': 'まだバッファはありません。チャンネルやプライベートメッセージができるとここに表示されます。',
   'networks.playback.badLines': '行数は 0 から {max} までの整数です。空欄ならデフォルトになります。',
+  'networks.playback.badLinesAny': '行数は 0 以上の整数です。空欄ならデフォルトになります。',
   'networks.playback.saved': '{buffer} の再生設定を保存しました。',
   'networks.playback.savedNetwork': '{name} の再生行数を保存しました。',
   'networks.playback.cleared': '{buffer} をクリアしました。',

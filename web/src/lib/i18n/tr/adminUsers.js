@@ -101,6 +101,7 @@ export default {
   'adminUsers.maxNetworks': 'En çok ağ',
   'adminUsers.maxClients': 'En çok istemci',
   'adminUsers.backlogLines': 'Geçmiş satırı',
+  'adminUsers.maxPlayback': 'En fazla oynatma satırı',
   'adminUsers.default': 'varsayılan',
   'adminUsers.limitsHelp': 'Boş bırakırsan sunucu varsayılanı kullanılır. 0 sınırsız demek (0 geçmiş satırı her şeyi saklar).',
   'adminUsers.saving': 'Kaydediliyor…',

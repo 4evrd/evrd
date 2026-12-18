@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/4evrd/evrd/internal/config"
 	"github.com/4evrd/evrd/internal/upstream"
 )
 
@@ -211,4 +212,21 @@ func TestClearAllBuffersAndPlayBuffer(t *testing.T) {
 	ic.status("autoclear #one maybe", "autoclear is on, off or -")
 	ic.status("autoclear #one,bob off", "#one keeps its buffer")
 	ic.status("setbuffer #one 501", "Lines is a number from 0 to 500")
+}
+
+// setbuffer follows the account's max_playback limit, and a buffer set
+// above it plays back the limit.
+func TestSetBufferFollowsMaxPlayback(t *testing.T) {
+	r := newRig(t)
+	ic := r.attached()
+	ic.status("setbuffer #one 501", "Lines is a number from 0 to 500")
+	r.acc.SetDefaults(config.Limits{MaxNetworks: 3, MaxClients: 5, MaxPlayback: 1000})
+	ic.status("setbuffer #one 900", "#one plays back 900 lines.")
+	ic.status("help setbuffer", "0–1000")
+	r.acc.SetDefaults(config.Limits{MaxNetworks: 3, MaxClients: 5, MaxPlayback: 20})
+	ic.status("setbuffer #one", "#one plays back 20 lines.")
+	r.acc.SetDefaults(config.Limits{MaxNetworks: 3, MaxClients: 5})
+	ic.status("setbuffer #one", "#one plays back 900 lines.")
+	ic.status("setbuffer #one -5", "Lines is a number, 0 or more")
+	ic.status("help setbuffer", "0–unlimited")
 }

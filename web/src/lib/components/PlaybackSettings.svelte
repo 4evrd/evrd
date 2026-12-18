@@ -36,17 +36,18 @@
     v = String(v).trim()
     if (v === '') return null
     const n = Number(v)
-    return Number.isInteger(n) && n >= 0 && n <= pb.max ? n : undefined
+    return Number.isInteger(n) && n >= 0 && (!pb.max || n <= pb.max) ? n : undefined
   }
+  const badLines = () => (pb.max ? t('networks.playback.badLines', { max: pb.max }) : t('networks.playback.badLinesAny'))
   function saveNetLines() {
     const v = parse(netLines)
-    if (v === undefined) { toast(t('networks.playback.badLines', { max: pb.max }), 'bad'); netLines = pb.lines == null ? '' : String(pb.lines); return }
+    if (v === undefined) { toast(badLines(), 'bad'); netLines = pb.lines == null ? '' : String(pb.lines); return }
     if (v === pb.lines) return
     apply(() => api.setPlayback(id, { buffers: [''], lines: v }), t('networks.playback.savedNetwork', { name }))
   }
   function saveLines(b) {
     const v = parse(lines[b.name])
-    if (v === undefined) { toast(t('networks.playback.badLines', { max: pb.max }), 'bad'); lines[b.name] = b.lines == null ? '' : String(b.lines); return }
+    if (v === undefined) { toast(badLines(), 'bad'); lines[b.name] = b.lines == null ? '' : String(b.lines); return }
     if (v === b.lines) return
     apply(() => api.setPlayback(id, { buffers: [b.name], lines: v }), t('networks.playback.saved', { buffer: b.name }))
   }

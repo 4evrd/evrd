@@ -70,6 +70,7 @@ export default {
   'admin.networksPerUser': 'Réseaux par utilisateur',
   'admin.clientsPerUser': 'Clients par utilisateur',
   'admin.backlogPerChannel': 'Historique par salon',
+  'admin.playbackPerBuffer': 'Relecture maximale par tampon',
   'admin.nLines': '{lines} lignes',
   'admin.unlimited': 'Illimité',
   'admin.defaultsHelp': 'Modifiez-les dans evrd.conf. Les limites par utilisateur, sur la page Utilisateurs, les remplacent.',
