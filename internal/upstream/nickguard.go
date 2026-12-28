@@ -42,8 +42,11 @@ var guardSettle = 2 * time.Second
 const guardNumbered = 20
 
 // servicesKilled is a kill or closing reason that is services enforcing a
-// registered nick (Anope, Atheme, DALnet…).
-var servicesKilled = regexp.MustCompile(`(?i)(nick(name)?\s*(kill|enforce|protect|collision)|enforce|nickserv|services?)`)
+// registered nick (Anope, Atheme, DALnet…). A plain "Nick collision" isn't:
+// that's the server killing both holders of a nick when split servers
+// link again (ngIRCd's "(Nick collision)"), which says nothing about who
+// owns the nick. Services' collision kills name services or enforcement.
+var servicesKilled = regexp.MustCompile(`(?i)(nick(name)?\s*(kill|enforce|protect)|enforce|nickserv|services?)`)
 
 // guardFirst is the nick to register with: the first not known to be
 // registered (prefer, the nick the user last identified for, first).

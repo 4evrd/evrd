@@ -152,3 +152,44 @@ func TestLastNickGuardedKilledForgetsIt(t *testing.T) {
 		t.Fatalf("still %q", c.LastNick())
 	}
 }
+
+// A netsplit's collision kill (both sides had the nick when the servers
+// linked again) isn't services: the nick stays the user's, so the next
+// connection asks for it again.
+func TestLastNickGuardedCollisionKeepsIt(t *testing.T) {
+	for _, reason := range []string{
+		"Closing connection: alice[~alice@e01716ee] (Nick collision)",
+		"Nick collision",
+	} {
+		c := New(store.Network{Nick: "alice-home"}, quiet, Options{NickGuard: true, LastNick: "alice"})
+		saved := make(chan string, 1)
+		c.onLastNick = func(n string) { saved <- n }
+		c.nick = "alice"
+		c.guardKilled(reason)
+		select {
+		case n := <-saved:
+			t.Fatalf("%q: saved %q", reason, n)
+		case <-time.After(100 * time.Millisecond):
+		}
+		if c.LastNick() != "alice" {
+			t.Fatalf("%q: last nick now %q", reason, c.LastNick())
+		}
+		if c.badNicks["alice"] {
+			t.Fatalf("%q: marked registered", reason)
+		}
+	}
+}
+
+// Services' own kills still count, collision wording or not.
+func TestNickGuardServicesKillsStillCount(t *testing.T) {
+	for _, reason := range []string{
+		"Killed (NickServ (Nick kill enforced))",
+		"Services nickname-enforcer kill",
+		"Nickname enforcement (alice)",
+		"NickServ (Nick collision)",
+	} {
+		if !servicesKilled.MatchString(reason) {
+			t.Fatalf("%q not taken as services", reason)
+		}
+	}
+}
